@@ -166,7 +166,9 @@ test('no workspace registry: every memory path fails closed and writes nothing',
   // error the model can read. Calling `execute` directly surfaces the throw,
   // which is exactly the refusal we are asserting on.
   const remember = await tool(ctx, 'veyra_remember')
-  assert.throws(
+  // `execute` is async once dsh-tools converts the definition, so the refusal
+  // arrives as a rejection; assert.rejects also catches a synchronous throw.
+  await assert.rejects(
     () => remember.execute(
       { title: 'legacy layout probe', body: 'Written with no workspace registry present.' },
       { agent },
@@ -180,7 +182,7 @@ test('no workspace registry: every memory path fails closed and writes nothing',
   )
 
   const recall = await tool(ctx, 'veyra_recall')
-  assert.throws(
+  await assert.rejects(
     () => recall.execute({ query: 'legacy layout probe' }, { agent }),
     /Veyra memory unavailable: workspace-registry-unavailable/,
     'recall without a workspace room must be refused',

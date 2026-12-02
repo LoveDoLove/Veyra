@@ -406,10 +406,32 @@ function openDatabase(filePath) {
   mkdirSync(dirname(filePath), { recursive: true })
   const db = new DatabaseSync(filePath)
   try {
-    db.exec('PRAGMA journal_mode = WAL;')
-    db.exec('PRAGMA foreign_keys = ON;')
+    // Two agents can open the same new room at once. Switching an empty
+    // database into WAL mode needs an exclusive lock, so the busy timeout
+    // must be in place first and the switch itself must be retried.
+    // SQLITE_BUSY here is contention, not a corrupt file.
     db.exec('PRAGMA busy_timeout = 5000;')
+    db.exec('PRAGMA foreign_keys = ON;')
+    let journalReady = false
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        const result = db.prepare('PRAGMA journal_mode = WAL').get()
+        // SQLITE_BUSY leaves the current mode unchanged. A retry that
+        // returns another mode must not be mistaken for success.
+        if (result?.journal_mode === 'wal') {
+          journalReady = true
+          break
+        }
+      } catch (err) {
+        if (err?.errcode !== 5 || attempt === 7) throw err
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 * (attempt + 1))
+    }
+    if (!journalReady) throw new Error('journal_mode WAL not established')
   } catch (err) {
+    if (err?.errcode === 5) {
+      throw new Error(`Veyra cannot open store while another process holds a lock: ${filePath} (${err.message})`, { cause: err })
+    }
     throw new Error(`Veyra refuses to open corrupted store: ${filePath} (${err.message})`, { cause: err })
   }
   // §25 fail-closed: refuse to operate on a physically corrupt store

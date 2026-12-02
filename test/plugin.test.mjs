@@ -207,12 +207,16 @@ test('registerTools provides action-oriented descriptions and explicit parameter
   const feedback = registered.get('veyra_feedback')
   assert.ok(feedback.description.includes('Use after verifying a recalled fix'))
 
-  const rememberEvidence = remember.parameters.evidence
+  // Parameters are the author-facing DSL unless dsh-tools converted them into
+  // a JSON schema (`parameters.properties`); accept both shapes.
+  const param = (def, key) => def.parameters.properties?.[key] ?? def.parameters[key]
+
+  const rememberEvidence = param(remember, 'evidence')
   assert.equal(rememberEvidence.type, 'array')
   assert.equal(rememberEvidence.items.type, 'object')
   assert.ok(rememberEvidence.items.properties.path)
 
-  const rememberContext = remember.parameters.context
+  const rememberContext = param(remember, 'context')
   assert.equal(rememberContext.type, 'object')
   assert.ok(rememberContext.properties.toolchain)
 })

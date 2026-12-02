@@ -27,7 +27,7 @@ import { candidateFromBuffer, newBuffer, observeEvent } from './observe.mjs'
 import { maybeLearn, provenanceAllowsLearning, reviewCandidate, strengthenMemory } from './learn.mjs'
 import { markStale, sweepStale } from './evolve.mjs'
 import { detectConsolidationCandidates } from './consolidate.mjs'
-import { registerTools } from './tools.mjs'
+import { buildToolDefinitions, createToolHarness, registerTools } from './tools.mjs'
 import { registerCommand } from './commands.mjs'
 import { registerSkills } from './skills.mjs'
 import { registerWebUi } from './webui.mjs'
@@ -128,7 +128,7 @@ function loggerOf(ctx) {
   }
 }
 
-function createRuntime(ctx, config = {}) {
+export function createRuntime(ctx, config = {}) {
   const log = loggerOf(ctx)
   // A missing/loading bridge must not break `apply()`: fall back to the null
   // engine, which answers `{ ok: false, degraded: true }` to every call.
@@ -158,6 +158,71 @@ function createRuntime(ctx, config = {}) {
     // the previous one). Not persisted; a restart simply starts signal-free.
     changeSignals: new Map(),
     log,
+  }
+}
+
+/**
+ * Build the execution context supplied to tool definitions by a non-Cordis
+ * host. The conversation id is opaque. It is used only as the session id the
+ * host's explicit Workspace Registry recognizes; it never becomes a workspace
+ * id, and no cwd or conversation content is inspected to infer one.
+ *
+ * @param {{ conversationId?: string, conversation?: { id?: string } }} [context]
+ */
+function hostExecutionContext(context = {}) {
+  const id = context.conversationId ?? context.conversation?.id
+  if (typeof id !== 'string' || !id.trim()) {
+    const err = new Error('Veyra host runtime requires an opaque conversation id')
+    err.code = 'VEYRA_HOST_CONTEXT_INVALID'
+    throw err
+  }
+  const cwd = typeof context.cwd === 'string' && context.cwd.trim() ? context.cwd.trim() : null
+  const session = { id: id.trim() }
+  // A host that resolved an explicit session binding passes the workspace
+  // record through untouched; the resolver keys the room by its id, not by any
+  // path, so the host never has to encode identity as a cwd.
+  const agent = context.workspace && typeof context.workspace === 'object'
+    ? { session, workspace: context.workspace }
+    : { session }
+  if (cwd) agent.cwd = cwd
+  return { agent }
+}
+
+/**
+ * Public, host-neutral runtime contract.
+ *
+ * Host contract:
+ *   config            Same keys as the DSH plugin config (`home` is required
+ *                     in practice, or VEYRA_HOME must be set).
+ *   workspaceRegistry Explicit host service with `list(): [{ id, path,
+ *                     sessionIds, title }]`. A host that already bound the
+ *                     conversation passes the record as `workspace` and Veyra
+ *                     keys the room by its id; otherwise the resolver matches
+ *                     the conversation id against `sessionIds`.
+ *   logger            Optional `{ info, warn, debug }` sink.
+ *   execute context   `{ conversationId, workspace? }`, the opaque id the
+ *                     registry knows and an optional bound workspace record.
+ *
+ * The returned API shares the DSH plugin's `createRuntime` and the same
+ * authoritative `buildToolDefinitions`, so a second host cannot drift into a
+ * second memory engine or a second tool schema.
+ *
+ * @param {{ config?: object, workspaceRegistry?: object, logger?: object }} [options]
+ */
+export function createHostRuntime({ config = {}, workspaceRegistry, logger } = {}) {
+  const hostConfig = { ...DEFAULT_CONFIG, ...config }
+  const ctx = { workspaceRegistry, logger }
+  const runtime = createRuntime(ctx, hostConfig)
+  runtime.memoryServer = createMemoryServer({ ctx, runtime, config: hostConfig })
+  const harness = createToolHarness(runtime)
+  return {
+    runtime,
+    tools: {
+      definitions: () => buildToolDefinitions(runtime),
+      execute: (name, args, context) => harness.call(name, args, hostExecutionContext(context)),
+    },
+    health: () => runtime.memoryServer.health(),
+    dispose: () => runtime.memoryServer.dispose(),
   }
 }
 

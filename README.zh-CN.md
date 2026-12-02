@@ -2,7 +2,7 @@
 
 <p align="center"><img src="assets/brand/veyra-logo.svg" alt="Veyra — Engineering Intelligence for Coding Agents" width="620"></p>
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](https://github.com/LoveDoLove/Veyra/blob/main/README.md) · [简体中文](https://github.com/LoveDoLove/Veyra/blob/main/README.zh-CN.md)
 
 **为编码智能体提供持久化工程记忆。** Veyra 学习你的智能体已经付出代价换来的教训，记住那些经受住检验的，并在同样的问题再次出现时把它们放回智能体面前。
 
@@ -10,10 +10,10 @@
 
 [![npm](https://img.shields.io/npm/v/@lovedolove/veyra?color=16a34a)](https://www.npmjs.com/package/@lovedolove/veyra)
 [![CI](https://github.com/LoveDoLove/Veyra/actions/workflows/ci.yml/badge.svg)](https://github.com/LoveDoLove/Veyra/actions/workflows/ci.yml)
-[![node](https://img.shields.io/badge/node-%3E%3D22.12%20%3C25-16a34a)](package.json)
-[![license](https://img.shields.io/badge/license-MIT-16a34a)](LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D22.12%20%3C25-16a34a)](https://github.com/LoveDoLove/Veyra/blob/main/package.json)
+[![license](https://img.shields.io/badge/license-MIT-16a34a)](https://github.com/LoveDoLove/Veyra/blob/main/LICENSE)
 
-[DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness) 的插件。本地 SQLite 存储。无守护进程。无 API 密钥。打包后 273.1 kB。纯 ESM。
+[DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness) 的插件。本地 SQLite 存储。无守护进程。无 API 密钥。打包后 280.7 kB。纯 ESM。
 
 ---
 
@@ -68,6 +68,27 @@ dsh plugin --profile web add @lovedolove/veyra@0.3.1
 
 在 DSH Web 地址栏打开 `/veyra`，即可把同一份记忆看作图。
 
+### OpenCode
+
+OpenCode 通过本包内的插件目录（`opencode-plugin/`）拿到同样这十一个工具，背后是同一份记忆：
+
+```json
+{
+  "plugins": [
+    {
+      "package": "/path/to/veyra/opencode-plugin",
+      "options": {
+        "dshHome": "~/.dsh",
+        "home": "~/.dsh/veyra",
+        "sessionBindings": { "<sessionID>": "<workspaceId>" }
+      }
+    }
+  ]
+}
+```
+
+`dshHome` 读取 DSH 使用的同一份工作区注册表，两个智能体因而解析到相同的工作区 id 与相同的房间。`sessionBindings` 是工作区身份的唯一来源：没有绑定的会话，或绑定指向未知工作区 id，调用会被拒绝；会话目录从不用于挑选房间。详见[配置](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/configuration.md#opencode)。
+
 ## 循环
 
 ```
@@ -119,21 +140,21 @@ dsh plugin --profile web add @lovedolove/veyra@0.3.1
 
 | 文档 | 涵盖内容 |
 | --- | --- |
-| [文档索引](docs/README.md) | 按读者分组的全部文档 |
-| [白皮书](docs/WHITEPAPER.md) · [简体中文](docs/WHITEPAPER.zh-CN.md) | 愿景、设计原则、架构、核心概念、技术设计、未来方向 |
-| [记忆模型](docs/reference/memory-model.md) | 权威级别、验证状态、种类、因果维度、生命周期、信任、房间与提升 |
-| [工具](docs/reference/tools.md) | 全部十一个工具、它们的参数，以及三个内置技能 |
-| [命令](docs/reference/commands.md) | 每个 `/veyra` 命令，包括观测台 |
-| [配置](docs/reference/configuration.md) | 设置、环境变量、存储布局、重置 |
-| [代码智能](docs/reference/code-intelligence.md) | 可选的结构层、安装、降级、新鲜度 |
-| [故障排查](docs/reference/troubleshooting.md) | 症状、原因、修复 |
-| [基准测试](docs/BENCHMARK.md) | 已测量的 45 维基准测试装置，以及每个数字的含义 |
-| [架构图](docs/architecture-graph.md) | 契约、已拒绝的方案，以及长期有效的设计边界 |
-| [CHANGELOG.md](CHANGELOG.md) | 每个已发布版本，以及其中改了什么 |
-| [检索有效性](RETRIEVAL-EFFECTIVENESS-GOAL.md) | 目标、实验，以及检索工作证明了什么的记录 |
-| [贡献指南](CONTRIBUTING.md) | 如何报告、提议、验证和提交一项改动 |
-| [安全策略](SECURITY.md) | 支持的版本、存储了什么、脱敏了什么、威胁模型 |
-| [AGENTS.md](AGENTS.md) | 为开发 Veyra 本身的智能体提供的入口 |
+| [文档索引](https://github.com/LoveDoLove/Veyra/blob/main/docs/README.md) | 按读者分组的全部文档 |
+| [白皮书](https://github.com/LoveDoLove/Veyra/blob/main/docs/WHITEPAPER.md) · [简体中文](https://github.com/LoveDoLove/Veyra/blob/main/docs/WHITEPAPER.zh-CN.md) | 愿景、设计原则、架构、核心概念、技术设计、未来方向 |
+| [记忆模型](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/memory-model.md) | 权威级别、验证状态、种类、因果维度、生命周期、信任、房间与提升 |
+| [工具](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/tools.md) | 全部十一个工具、它们的参数，以及三个内置技能 |
+| [命令](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/commands.md) | 每个 `/veyra` 命令，包括观测台 |
+| [配置](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/configuration.md) | 设置、环境变量、存储布局、重置 |
+| [代码智能](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/code-intelligence.md) | 可选的结构层、安装、降级、新鲜度 |
+| [故障排查](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/troubleshooting.md) | 症状、原因、修复 |
+| [基准测试](https://github.com/LoveDoLove/Veyra/blob/main/docs/BENCHMARK.md) | 已测量的 45 维基准测试装置，以及每个数字的含义 |
+| [架构图](https://github.com/LoveDoLove/Veyra/blob/main/docs/architecture-graph.md) | 契约、已拒绝的方案，以及长期有效的设计边界 |
+| [CHANGELOG.md](https://github.com/LoveDoLove/Veyra/blob/main/CHANGELOG.md) | 每个已发布版本，以及其中改了什么 |
+| [检索有效性](https://github.com/LoveDoLove/Veyra/blob/main/RETRIEVAL-EFFECTIVENESS-GOAL.md) | 目标、实验，以及检索工作证明了什么的记录 |
+| [贡献指南](https://github.com/LoveDoLove/Veyra/blob/main/CONTRIBUTING.md) | 如何报告、提议、验证和提交一项改动 |
+| [安全策略](https://github.com/LoveDoLove/Veyra/blob/main/SECURITY.md) | 支持的版本、存储了什么、脱敏了什么、威胁模型 |
+| [AGENTS.md](https://github.com/LoveDoLove/Veyra/blob/main/AGENTS.md) | 为开发 Veyra 本身的智能体提供的入口 |
 
 ## 要求
 
@@ -148,7 +169,7 @@ dsh plugin --profile web add @lovedolove/veyra@0.3.1
 
 ## 测量了什么，没测量什么
 
-已测量：记忆循环能够闭合。一次召回分发是可观测的，重复召回是有界的，重述的根因会合并，捕获不再凭空造证据。测试套件有 1173 个测试，基准测试装置在每次运行时重新断言自己的表格。
+已测量：记忆循环能够闭合。一次召回分发是可观测的，重复召回是有界的，重述的根因会合并，捕获不再凭空造证据。测试套件有 1244 个测试，基准测试装置在每次运行时重新断言自己的表格。
 
 未测量：带 Veyra 的智能体是否比不带的更快或更好地完成真实任务。这需要配对实验，仓库如实说明这一点，而不是暗示相反。白皮书把设计目标、已实现行为、已验证行为和未证实主张分放在不同章节。
 
@@ -159,10 +180,10 @@ npm test               # node --test test/*.test.mjs
 npm run pack:check     # 将会发布的内容
 ```
 
-CI 在 Node 22 和 24 上都会运行这两项。适用于此处改动的规则见 [AGENTS.md](AGENTS.md)。
+CI 在 Node 22 和 24 上都会运行这两项。适用于此处改动的规则见 [AGENTS.md](https://github.com/LoveDoLove/Veyra/blob/main/AGENTS.md)。
 
 ## 许可证
 
-MIT。见 [LICENSE](LICENSE) 与 [THIRD_PARTY.md](THIRD_PARTY.md)。
+MIT。见 [LICENSE](https://github.com/LoveDoLove/Veyra/blob/main/LICENSE) 与 [THIRD_PARTY.md](https://github.com/LoveDoLove/Veyra/blob/main/THIRD_PARTY.md)。
 
 Veyra 尚未到 1.0。命令界面和 API 仍可能在次版本之间变化。

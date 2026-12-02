@@ -54,6 +54,7 @@ export const REGISTRY_STATES = Object.freeze({
 })
 
 export const RESOLUTION_SOURCES = Object.freeze({
+  BINDING: 'binding',
   SESSION: 'session',
   PATH: 'path',
   CONTAINMENT: 'containment',
@@ -90,6 +91,15 @@ export function cwdOf(source) {
     if (typeof candidate === 'string' && candidate.trim()) return candidate.trim()
   }
   return null
+}
+
+/**
+ * A host that knows its workspace id says so explicitly; nothing else is
+ * consulted. `null` means "no explicit binding", never "infer one".
+ */
+export function boundWorkspaceIdOf(source) {
+  const id = source?.workspace?.id ?? source?.agent?.workspace?.id
+  return typeof id === 'string' && id.trim() ? id.trim() : null
 }
 
 function workspaceIdOf(workspace) {
@@ -227,6 +237,21 @@ export function createWorkspaceResolver({ getRegistry } = {}) {
 
     const workspaces = list()
     if (!workspaces) return fail(RESOLUTION_FAILURES.REGISTRY_UNREADABLE)
+
+    // An explicit host binding is the only identity a host may assert directly,
+    // and it outranks every inferred source. It must name exactly one registry
+    // record: an unknown or deleted id fails closed here rather than falling
+    // through to session membership or a path match, so a stale binding can
+    // never silently land in a different room.
+    const boundId = boundWorkspaceIdOf(source)
+    if (boundId) {
+      const bound = workspaces.filter((workspace) => workspaceIdOf(workspace) === boundId)
+      if (bound.length !== 1) {
+        return fail(RESOLUTION_FAILURES.UNRESOLVED, { workspaceId: boundId, sessionId })
+      }
+      return bindingFor(bound[0], RESOLUTION_SOURCES.BINDING, { sessionId })
+        || fail(RESOLUTION_FAILURES.UNRESOLVED, { workspaceId: boundId, sessionId })
+    }
 
     if (sessionId) {
       let bySession

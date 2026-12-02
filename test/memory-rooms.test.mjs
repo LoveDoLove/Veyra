@@ -101,6 +101,33 @@ describe('workspace resolver', () => {
     assert.equal(resolved.binding.source, 'session')
   })
 
+  test('an explicit workspace binding outranks session membership and cwd', () => {
+    const { a, b } = makeWorkspaces()
+    const idA = '11111111-1111-4111-8111-111111111111'
+    const idB = '22222222-2222-4222-8222-222222222222'
+    const resolver = createWorkspaceResolver({
+      getRegistry: () => registryOf([
+        { id: idA, path: a, sessionIds: ['session-a'] },
+        { id: idB, path: b, sessionIds: ['session-b'] },
+      ]),
+    })
+    const resolved = resolver.resolve({
+      agent: { session: { id: 'session-b' }, workspace: { id: idA, path: a } },
+      cwd: b,
+    })
+    assert.equal(resolved.ok, true)
+    assert.equal(resolved.binding.workspaceId, idA)
+    assert.equal(resolved.binding.source, 'binding')
+
+    // An unknown or deleted binding id refuses; it never falls through to the
+    // session, the cwd, or containment.
+    const unknown = resolver.resolve({
+      agent: { session: { id: 'session-b' }, workspace: { id: '33333333-3333-4333-8333-333333333333', path: b } },
+    })
+    assert.equal(unknown.ok, false)
+    assert.equal(unknown.reason, RESOLUTION_FAILURES.UNRESOLVED)
+  })
+
   test('canonical path resolves when session membership is absent', () => {
     const { a } = makeWorkspaces()
     const idA = '11111111-1111-4111-8111-111111111111'

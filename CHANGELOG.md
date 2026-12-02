@@ -1,4 +1,18 @@
-## [Unreleased]
+## [0.8.0] - 2026-12-01
+
+DSH and OpenCode now share one memory. Each host loads the same eleven tools from
+the same package, resolves the same DSH workspace registry, and reads and writes
+the same per-workspace rooms, so a lesson learned under one agent is recalled
+under the other. Workspace identity comes only from an explicit session binding.
+
+### Added
+
+- **OpenCode host support.** `opencode-plugin/` registers the same eleven `veyra_*` tools through OpenCode's plugin API, backed by the same Core, store, and per-workspace rooms DSH uses. `dshHome` reads the DSH workspace registry so both agents resolve identical workspace ids.
+- **Explicit Session Binding.** `options.sessionBindings` maps an OpenCode `sessionID` to a workspace id and is the only source of Workspace identity. An unbound session, an unknown id, or a stale binding refuses the call with `VEYRA_OPENCODE_CONTEXT_INVALID`; the session directory is never used to pick a room. The resolver gains a `binding` resolution source that outranks session membership and path containment, and never falls through to path matching.
+
+### Fixed
+
+- **`veyra_change_impact` routed as a write when it writes.** Creating freshness candidates persists observation records, so the call now selects `UPDATE` instead of `INSPECT` when `createCandidates` is true; bare inspection stays `INSPECT`. Previously a read-labelled operation could persist candidates.
 
 ## [0.7.0] - 2026-11-22
 

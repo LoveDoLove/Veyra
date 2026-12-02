@@ -1046,7 +1046,10 @@ export function buildToolDefinitions(runtime) {
         const cwd = resolveWorkspace(exec?.agent) || runtime.fallbackCwd
         const targetRepo = args.repo || cwd
         const engine = runtime.codeEngine || createDegradedEngine()
-        const projectStore = storesForRepository(runtime, targetRepo).projectStore
+        // createCandidates persists freshness candidates, so the router must see
+        // a write operation; without it this tool only inspects.
+        const operation = args.createCandidates ? MEMORY_OPERATIONS.UPDATE : MEMORY_OPERATIONS.INSPECT
+        const projectStore = storesForRepository(runtime, targetRepo, operation).projectStore
         const memories = projectStore ? projectStore.list({ limit: 500, includeForgotten: false }) : []
 
         const changedFiles = args.changedFiles && args.changedFiles.length > 0

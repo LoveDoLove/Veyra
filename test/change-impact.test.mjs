@@ -18,6 +18,7 @@ import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createToolHarness } from '../src/tools.mjs'
+import { MEMORY_OPERATIONS } from '../src/memory-router.mjs'
 import { newRecordId } from '../src/ids.mjs'
 import { roomIdFor, roomStore, testRuntime as roomRuntime } from './helpers/room.mjs'
 import { AUTHORITIES, KINDS, STATUSES, VALIDATIONS, SCOPES, CONFIDENCES } from '../src/types.mjs'
@@ -707,3 +708,26 @@ test('D3.2 Phase 1: in-place changes preserve D3.1 behavior via veyra_change_imp
   const res = await h.call('veyra_change_impact', { changedFiles: ['src/warehouse.mjs'] }, E)
   assert.ok(res.affectedMemories.some((a) => a.memoryId === 'd31'))
 });
+
+test('routing: inspection stays read-only and candidate creation is routed as a write', async (t) => {
+  const repo = makeRepo(t, { 'src/auth.js': 'export function login() { return "ok"; }\n' })
+  const home = mkdtempSync(join(tmpdir(), 'veyra-change-home-'))
+  t.after(() => rmSync(home, { recursive: true, force: true }))
+
+  const runtime = testRuntime(home, repo)
+  const seen = []
+  const rawStoresForPath = runtime.memoryServer.storesForPath.bind(runtime.memoryServer)
+  runtime.memoryServer.storesForPath = (path, operation) => {
+    seen.push(operation)
+    return rawStoresForPath(path, operation)
+  }
+
+  const harness = createToolHarness(runtime)
+  await harness.call('veyra_change_impact', { repo })
+  await harness.call('veyra_change_impact', { repo, createCandidates: true })
+
+  // The router must see exactly the access the tool uses: bare inspection reads,
+  // candidate creation writes. An INSPECT-routed store that still persists
+  // candidates would let a read operation mutate memory state.
+  assert.deepEqual(seen, [MEMORY_OPERATIONS.INSPECT, MEMORY_OPERATIONS.UPDATE])
+})

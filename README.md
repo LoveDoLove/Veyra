@@ -2,7 +2,7 @@
 
 <p align="center"><img src="assets/brand/veyra-logo.svg" alt="Veyra — Engineering Intelligence for Coding Agents" width="620"></p>
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[English](https://github.com/LoveDoLove/Veyra/blob/main/README.md) · [简体中文](https://github.com/LoveDoLove/Veyra/blob/main/README.zh-CN.md)
 
 **Persistent engineering memory for coding agents.** Veyra learns the lessons your agent already paid for, remembers the ones that held up, and puts them back in front of it the next time the same problem appears.
 
@@ -10,11 +10,11 @@ Local SQLite. Per-workspace isolation. No daemon. No API keys. No manual bookmar
 
 [![npm](https://img.shields.io/npm/v/@lovedolove/veyra?color=16a34a)](https://www.npmjs.com/package/@lovedolove/veyra)
 [![CI](https://github.com/LoveDoLove/Veyra/actions/workflows/ci.yml/badge.svg)](https://github.com/LoveDoLove/Veyra/actions/workflows/ci.yml)
-[![node](https://img.shields.io/badge/node-%3E%3D22.12%20%3C25-16a34a)](package.json)
-[![license](https://img.shields.io/badge/license-MIT-16a34a)](LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D22.12%20%3C25-16a34a)](https://github.com/LoveDoLove/Veyra/blob/main/package.json)
+[![license](https://img.shields.io/badge/license-MIT-16a34a)](https://github.com/LoveDoLove/Veyra/blob/main/LICENSE)
 
 A plugin for [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness).
-Local SQLite storage. No daemon. No API keys. 273.1 kB packed. Pure ESM.
+Local SQLite storage. No daemon. No API keys. 280.7 kB packed. Pure ESM.
 
 ---
 
@@ -74,6 +74,32 @@ Check it:
 
 Open `/veyra` in the DSH Web address bar to see the same memory as a graph.
 
+### OpenCode
+
+OpenCode gets the same eleven tools, backed by the same memory, through the
+plugin directory shipped in this package (`opencode-plugin/`):
+
+```json
+{
+  "plugins": [
+    {
+      "package": "/path/to/veyra/opencode-plugin",
+      "options": {
+        "dshHome": "~/.dsh",
+        "home": "~/.dsh/veyra",
+        "sessionBindings": { "<sessionID>": "<workspaceId>" }
+      }
+    }
+  ]
+}
+```
+
+`dshHome` reads the same workspace registry DSH uses, so both agents resolve the
+same workspace ids and therefore the same rooms. `sessionBindings` is the only
+source of Workspace identity: a session without a binding, or a binding naming an
+unknown workspace id, refuses the call. The session's directory is never used to
+pick a room. See [Configuration](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/configuration.md#opencode).
+
 ## The loop
 
 ```
@@ -131,21 +157,21 @@ Similarity is not authority, so a good match never promotes a record.
 
 | Document | What it covers |
 | --- | --- |
-| [Documentation index](docs/README.md) | Every document, grouped by audience |
-| [Whitepaper](docs/WHITEPAPER.md) · [简体中文](docs/WHITEPAPER.zh-CN.md) | Vision, design principles, architecture, core concepts, technical design, future direction |
-| [Memory model](docs/reference/memory-model.md) | Authority, validation, kinds, causal facets, lifecycle, trust, rooms and promotion |
-| [Tools](docs/reference/tools.md) | All eleven tools, their parameters, and the three bundled skills |
-| [Commands](docs/reference/commands.md) | Every `/veyra` command, including the Observatory |
-| [Configuration](docs/reference/configuration.md) | Settings, environment variables, storage layout, reset |
-| [Code Intelligence](docs/reference/code-intelligence.md) | The optional structural layer, install, degradation, freshness |
-| [Troubleshooting](docs/reference/troubleshooting.md) | Symptom, cause, fix |
-| [Benchmark](docs/BENCHMARK.md) | The measured 45-dimension harness and what each number means |
-| [Architecture graph](docs/architecture-graph.md) | Contracts, rejections, and the standing design boundary |
-| [CHANGELOG.md](CHANGELOG.md) | Every released version and what changed in it |
-| [Retrieval effectiveness](RETRIEVAL-EFFECTIVENESS-GOAL.md) | The goal, the experiment, and the record of what the retrieval work proved |
-| [Contributing](CONTRIBUTING.md) | How to report, propose, verify, and land a change |
-| [Security policy](SECURITY.md) | Supported versions, what is stored, what is redacted, the threat model |
-| [AGENTS.md](AGENTS.md) | Entry point for agents working on Veyra itself |
+| [Documentation index](https://github.com/LoveDoLove/Veyra/blob/main/docs/README.md) | Every document, grouped by audience |
+| [Whitepaper](https://github.com/LoveDoLove/Veyra/blob/main/docs/WHITEPAPER.md) · [简体中文](https://github.com/LoveDoLove/Veyra/blob/main/docs/WHITEPAPER.zh-CN.md) | Vision, design principles, architecture, core concepts, technical design, future direction |
+| [Memory model](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/memory-model.md) | Authority, validation, kinds, causal facets, lifecycle, trust, rooms and promotion |
+| [Tools](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/tools.md) | All eleven tools, their parameters, and the three bundled skills |
+| [Commands](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/commands.md) | Every `/veyra` command, including the Observatory |
+| [Configuration](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/configuration.md) | Settings, environment variables, storage layout, reset |
+| [Code Intelligence](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/code-intelligence.md) | The optional structural layer, install, degradation, freshness |
+| [Troubleshooting](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/troubleshooting.md) | Symptom, cause, fix |
+| [Benchmark](https://github.com/LoveDoLove/Veyra/blob/main/docs/BENCHMARK.md) | The measured 45-dimension harness and what each number means |
+| [Architecture graph](https://github.com/LoveDoLove/Veyra/blob/main/docs/architecture-graph.md) | Contracts, rejections, and the standing design boundary |
+| [CHANGELOG.md](https://github.com/LoveDoLove/Veyra/blob/main/CHANGELOG.md) | Every released version and what changed in it |
+| [Retrieval effectiveness](https://github.com/LoveDoLove/Veyra/blob/main/RETRIEVAL-EFFECTIVENESS-GOAL.md) | The goal, the experiment, and the record of what the retrieval work proved |
+| [Contributing](https://github.com/LoveDoLove/Veyra/blob/main/CONTRIBUTING.md) | How to report, propose, verify, and land a change |
+| [Security policy](https://github.com/LoveDoLove/Veyra/blob/main/SECURITY.md) | Supported versions, what is stored, what is redacted, the threat model |
+| [AGENTS.md](https://github.com/LoveDoLove/Veyra/blob/main/AGENTS.md) | Entry point for agents working on Veyra itself |
 
 ## Requirements
 
@@ -163,7 +189,7 @@ surface.
 
 Measured: the memory loop closes. A recall dispatch is observable, repeated
 recall is bounded, a restated root cause merges, and capture stops inventing
-evidence. The suite is 1173 tests, and the benchmark harness re-asserts its own
+evidence. The suite is 1244 tests, and the benchmark harness re-asserts its own
 table on every run.
 
 Not measured: whether an agent with Veyra completes real tasks faster or better
@@ -178,12 +204,12 @@ npm test               # node --test test/*.test.mjs
 npm run pack:check     # what would be published
 ```
 
-CI runs both on Node 22 and 24. See [AGENTS.md](AGENTS.md) for the rules that
+CI runs both on Node 22 and 24. See [AGENTS.md](https://github.com/LoveDoLove/Veyra/blob/main/AGENTS.md) for the rules that
 apply to changes here.
 
 ## License
 
-MIT. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
+MIT. See [LICENSE](https://github.com/LoveDoLove/Veyra/blob/main/LICENSE) and [THIRD_PARTY.md](https://github.com/LoveDoLove/Veyra/blob/main/THIRD_PARTY.md).
 
 Veyra is pre-1.0. The command surface and APIs may still change between minor
 versions.
