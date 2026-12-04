@@ -148,22 +148,24 @@ const rl = readline.createInterface({
 
 rl.on('line', async (line) => {
   if (!line.trim()) return
+  let msg = null
   try {
-    const msg = JSON.parse(line)
+    msg = JSON.parse(line)
     const { id, method, params } = msg
 
     if (method === 'initialize') {
       sendResponse(id, {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: 'veyra-mcp', version: '0.8.6' }
+        serverInfo: { name: 'veyra-mcp', version: '0.8.11' }
       })
     } else if (method === 'notifications/initialized') {
       // no-op
     } else if (method === 'tools/list') {
       sendResponse(id, { tools: TOOLS })
     } else if (method === 'tools/call') {
-      const { name, arguments: args } = params || {}
+      const args = params?.arguments || {}
+      const name = params?.name
       let resultText = ''
 
       if (name === 'veyra_recall' || name === 'veyra_search') {
@@ -171,8 +173,8 @@ rl.on('line', async (line) => {
         resultText = JSON.stringify(results, null, 2)
       } else if (name === 'veyra_remember') {
         const rec = remember(store, null, {
-          title: args.content.slice(0, 80),
-          body: args.content,
+          title: (args.content || '').slice(0, 80),
+          body: args.content || '',
           kind: args.kind || 'memory',
           authority: 'derived',
           validation: 'verified',
@@ -230,7 +232,9 @@ rl.on('line', async (line) => {
       sendError(id, -32601, `Method not found: ${method}`)
     }
   } catch (err) {
-    // ignore malformed JSON
+    if (msg && msg.id != null) {
+      sendError(msg.id, -32603, err.message)
+    }
   }
 })
 
