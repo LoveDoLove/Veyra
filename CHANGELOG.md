@@ -1,3 +1,11 @@
+## [0.8.11] - 2026-12-04
+
+### Added
+
+- **Claude Code Native Support & MCP Stdio Server.** Added `src/mcp-server.mjs` exposing all 12 Veyra tools via Model Context Protocol (MCP) over stdio.
+- **Global CLI Plugin Manager (`veyra plugin install claude`).** Added `src/plugin-cli.mjs` supporting automated registration, atomic backups (`.veyra-bak`), and symlink-robust shim resolution for Claude Code (`~/.claude.json`).
+- **Automated E2E Testing.** Added `scripts/test-veyra-end-to-end.mjs` for testing CLI installation, MCP protocol handshake, tool execution, and cleanup.
+
 ## [0.8.1] - 2026-12-04
 
 ### Removed
