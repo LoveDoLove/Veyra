@@ -74,32 +74,6 @@ Check it:
 
 Open `/veyra` in the DSH Web address bar to see the same memory as a graph.
 
-### OpenCode
-
-OpenCode gets the same eleven tools, backed by the same memory, through the
-plugin directory shipped in this package (`opencode-plugin/`):
-
-```json
-{
-  "plugins": [
-    {
-      "package": "/path/to/veyra/opencode-plugin",
-      "options": {
-        "dshHome": "~/.dsh",
-        "home": "~/.dsh/veyra",
-        "sessionBindings": { "<sessionID>": "<workspaceId>" }
-      }
-    }
-  ]
-}
-```
-
-`dshHome` reads the same workspace registry DSH uses, so both agents resolve the
-same workspace ids and therefore the same rooms. `sessionBindings` is the only
-source of Workspace identity: a session without a binding, or a binding naming an
-unknown workspace id, refuses the call. The session's directory is never used to
-pick a room. See [Configuration](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/configuration.md#opencode).
-
 ## The loop
 
 ```

@@ -68,27 +68,6 @@ dsh plugin --profile web add @lovedolove/veyra@0.3.1
 
 在 DSH Web 地址栏打开 `/veyra`，即可把同一份记忆看作图。
 
-### OpenCode
-
-OpenCode 通过本包内的插件目录（`opencode-plugin/`）拿到同样这十一个工具，背后是同一份记忆：
-
-```json
-{
-  "plugins": [
-    {
-      "package": "/path/to/veyra/opencode-plugin",
-      "options": {
-        "dshHome": "~/.dsh",
-        "home": "~/.dsh/veyra",
-        "sessionBindings": { "<sessionID>": "<workspaceId>" }
-      }
-    }
-  ]
-}
-```
-
-`dshHome` 读取 DSH 使用的同一份工作区注册表，两个智能体因而解析到相同的工作区 id 与相同的房间。`sessionBindings` 是工作区身份的唯一来源：没有绑定的会话，或绑定指向未知工作区 id，调用会被拒绝；会话目录从不用于挑选房间。详见[配置](https://github.com/LoveDoLove/Veyra/blob/main/docs/reference/configuration.md#opencode)。
-
 ## 循环
 
 ```

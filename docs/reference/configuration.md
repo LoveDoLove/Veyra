@@ -45,44 +45,6 @@ ambient memory.
 
 ---
 
-## OpenCode
-
-OpenCode loads the same tools through the plugin directory in this package
-(`opencode-plugin/`). It is not on npm; point OpenCode at the directory and give
-it a workspace registry:
-
-```json
-{
-  "plugins": [
-    {
-      "package": "/path/to/veyra/opencode-plugin",
-      "options": {
-        "dshHome": "~/.dsh",
-        "home": "~/.dsh/veyra"
-      }
-    }
-  ]
-}
-```
-
-| Option | Meaning |
-| --- | --- |
-| `dshHome` | Read `${dshHome}/storages/workspace.json` so OpenCode resolves the same workspace ids, and therefore the same rooms, as DSH. Unreadable file fails closed |
-| `workspaces` | Inline array of `{ id, path, sessionIds }` instead of `dshHome` |
-| `workspaceRegistry` | Object with `list()`, for tests or a custom host |
-| `sessionBindings` | `{ "<sessionID>": "<workspaceId>" }`. The only source of Workspace identity; an unbound session or an unknown id refuses the call |
-| `home` | Storage root, same meaning as `config.home` |
-
-Without `dshHome`, `workspaces`, or `workspaceRegistry` the plugin refuses to
-load. Identity comes only from `sessionBindings`: an unbound session refuses
-with `Veyra memory unavailable: workspace-unresolved` (or the binding error
-`VEYRA_OPENCODE_CONTEXT_INVALID`), and the session's directory is never used to
-pick a room. Options are read when OpenCode loads the plugin, and every call
-re-reads the workspace registry, so a deleted or renamed workspace id refuses
-instead of resolving to another room.
-
----
-
 ## Environment variables
 
 | Variable | Effect |
