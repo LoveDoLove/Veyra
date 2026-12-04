@@ -5,6 +5,7 @@
  */
 
 import readline from 'node:readline'
+import { readFileSync } from 'node:fs'
 import { openEphemeralStore } from './store.mjs'
 import { recall, inspect } from './retrieve.mjs'
 import { remember, promote } from './learn.mjs'
@@ -146,6 +147,15 @@ const rl = readline.createInterface({
   terminal: false
 })
 
+function packageVersion() {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    return typeof pkg.version === 'string' && pkg.version ? pkg.version : 'dev'
+  } catch {
+    return 'dev'
+  }
+}
+
 rl.on('line', async (line) => {
   if (!line.trim()) return
   let msg = null
@@ -157,7 +167,7 @@ rl.on('line', async (line) => {
       sendResponse(id, {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: 'veyra-mcp', version: '0.8.11' }
+        serverInfo: { name: 'veyra-mcp', version: packageVersion() }
       })
     } else if (method === 'notifications/initialized') {
       // no-op
