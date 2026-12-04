@@ -8,7 +8,14 @@ import { resolve, join } from 'node:path'
 import { homedir } from 'node:os'
 
 export async function handlePluginCommand(args) {
-  const [action, target] = args
+  let action, target
+  if (args[0] === 'plugin') {
+    action = args[1]
+    target = args[2]
+  } else {
+    action = args[0]
+    target = args[1]
+  }
   if (action === 'install' && target === 'claude') {
     installClaudePlugin()
   } else if (action === 'remove' && target === 'claude') {

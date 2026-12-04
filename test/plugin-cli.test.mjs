@@ -14,15 +14,15 @@ test('Veyra plugin CLI registers and removes Claude MCP configuration safely', a
   }
 
   try {
-    // Test install
-    await handlePluginCommand(['install', 'claude'])
+    // Test install with 'plugin' prefix
+    await handlePluginCommand(['plugin', 'install', 'claude'])
     assert.ok(fs.existsSync(claudeJsonPath))
     const config = JSON.parse(fs.readFileSync(claudeJsonPath, 'utf8'))
     assert.ok(config.mcpServers?.veyra)
     assert.equal(config.mcpServers.veyra.command, 'node')
 
     // Test remove
-    await handlePluginCommand(['remove', 'claude'])
+    await handlePluginCommand(['plugin', 'remove', 'claude'])
     const configAfterRemove = JSON.parse(fs.readFileSync(claudeJsonPath, 'utf8'))
     assert.equal(configAfterRemove.mcpServers?.veyra, undefined)
   } finally {
