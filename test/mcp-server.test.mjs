@@ -39,7 +39,8 @@ test('Veyra MCP server stdio protocol handshake and tool execution', async () =>
   assert.equal(initResp.result.serverInfo.name, 'veyra-mcp')
 
   assert.ok(listResp, 'Should have tools/list response')
-  assert.ok(listResp.result.tools.some(t => t.name === 'veyra_search'))
-  assert.ok(listResp.result.tools.some(t => t.name === 'veyra_remember'))
-  assert.ok(listResp.result.tools.some(t => t.name === 'veyra_graph'))
+  const toolNames = listResp.result.tools.map(t => t.name)
+  for (const expected of ['veyra_recall', 'veyra_remember', 'veyra_inspect', 'veyra_forget', 'veyra_promote', 'veyra_feedback', 'veyra_recurrence', 'veyra_health', 'veyra_code_status', 'veyra_change_impact', 'veyra_stale_ledger', 'veyra_graph']) {
+    assert.ok(toolNames.includes(expected), `Should include tool ${expected}`)
+  }
 })
