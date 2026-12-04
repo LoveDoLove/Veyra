@@ -25,7 +25,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "serve": "node scripts/serve-ui.mjs"
   },
   "dependencies": {},
   "devDependencies": {
