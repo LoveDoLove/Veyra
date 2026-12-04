@@ -46,6 +46,7 @@ function installClaudePlugin() {
 
   config.mcpServers = config.mcpServers || {}
   config.mcpServers.veyra = {
+    type: 'stdio',
     command: 'node',
     args: [mcpServerPath]
   }

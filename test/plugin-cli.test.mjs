@@ -19,6 +19,7 @@ test('Veyra plugin CLI registers and removes Claude MCP configuration safely', a
     assert.ok(fs.existsSync(claudeJsonPath))
     const config = JSON.parse(fs.readFileSync(claudeJsonPath, 'utf8'))
     assert.ok(config.mcpServers?.veyra)
+    assert.equal(config.mcpServers.veyra.type, 'stdio')
     assert.equal(config.mcpServers.veyra.command, 'node')
 
     // Test remove
