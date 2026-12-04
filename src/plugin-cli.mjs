@@ -76,7 +76,16 @@ function removeClaudePlugin() {
   }
 }
 
-// Allow direct execution when run as a script
-if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
-  handlePluginCommand(process.argv.slice(2))
+// Allow direct execution when run as a script or global shim
+if (process.argv[1]) {
+  try {
+    const isMain = fs.realpathSync(process.argv[1]) === fs.realpathSync(import.meta.filename)
+    if (isMain) {
+      handlePluginCommand(process.argv.slice(2))
+    }
+  } catch {
+    if (resolve(process.argv[1]) === resolve(import.meta.filename)) {
+      handlePluginCommand(process.argv.slice(2))
+    }
+  }
 }
