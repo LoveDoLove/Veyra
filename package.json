@@ -1,10 +1,11 @@
 {
   "name": "@lovedolove/veyra",
   "description": "Veyra — Engineering Intelligence for Coding Agents. Learns engineering experience from agent work, remembers what is reliable, recalls it on its own initiative, and keeps it evidence-backed and isolated per DSH workspace.",
-  "version": "0.8.11",
+  "version": "0.8.12",
   "type": "module",
   "bin": {
-    "veyra": "./src/plugin-cli.mjs"
+    "veyra": "./src/plugin-cli.mjs",
+    "veyra-graph": "./scripts/open-graph.mjs"
   },
   "main": "src/plugin.mjs",
   "exports": {

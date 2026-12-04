@@ -1,3 +1,15 @@
+## [0.8.12] - 2026-12-04
+
+### Added
+
+- **Standalone Network Graph Server & CLI (`veyra graph`).** Added `scripts/serve-ui.mjs` and `scripts/open-graph.mjs` to serve Veyra's interactive Network Graph WebUI on port 19876, avoiding port collisions.
+- **Maintenance CLI Commands (`veyra init`, `veyra index`, `veyra sync`).** Added workspace initialization, code intelligence index checking, and synchronization commands to the global CLI manager.
+
+### Fixed
+
+- **MCP Tool Argument & Error Propagation.** Added robust argument fallback (`params?.arguments || {}`) and JSON-RPC error propagation (`sendError`) in `src/mcp-server.mjs` to eliminate silent tool execution failures in Claude Code.
+- **Dynamic Version Resolution.** Replaced hardcoded version strings in MCP server info with dynamic `packageVersion()` reading from `package.json`.
+
 ## [0.8.11] - 2026-12-04
 
 ### Added
