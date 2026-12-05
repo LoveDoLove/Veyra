@@ -21,7 +21,7 @@ Veyra is the engineering brain for DSH and Claude Code sessions. It observes wor
 remembers durable engineering experience, indexes RAG knowledge, and recalls
 relevant context via unified Hybrid Search. Treat it as an assistant, not as truth.
 
-> **Claude Code Support**: In Claude Code, Veyra is available as a native MCP Stdio server. Install it via `veyra plugin install claude` to register Veyra into `~/.claude.json`, exposing all 12 model-facing tools (`veyra_recall`, `veyra_remember`, `veyra_inspect`, `veyra_forget`, `veyra_promote`, `veyra_feedback`, `veyra_recurrence`, `veyra_health`, `veyra_code_status`, `veyra_change_impact`, `veyra_stale_ledger`, `veyra_graph`).
+> **Claude Code Support**: In Claude Code, Veyra is available as a native Claude Plugin. Install it via `/plugin marketplace add LoveDoLove/Veyra` and `/plugin install veyra@veyra`. This exposes all 12 model-facing tools (namespaced as `veyra__veyra_recall` / `veyra_recall`, `veyra__veyra_remember` / `veyra_remember`, `veyra__veyra_inspect`, `veyra__veyra_forget`, `veyra__veyra_promote`, `veyra__veyra_feedback`, `veyra__veyra_recurrence`, `veyra__veyra_health`, `veyra__veyra_code_status`, `veyra__veyra_change_impact`, `veyra__veyra_stale_ledger`, `veyra__veyra_graph`). When invoking tools in Claude Code, ensure you call the namespaced MCP tool (`veyra__veyra_recall` or `veyra_recall`).
 
 ## A session's lifecycle
 
