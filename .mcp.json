@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "veyra": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/src/mcp-server.mjs"],
+      "env": {
+        "VEYRA_CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+      }
+    }
+  }
+}

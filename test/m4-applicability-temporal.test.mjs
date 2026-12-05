@@ -234,7 +234,7 @@ test('§11: record views expose temporal + context; remember schema documents th
   const runtime = testRuntime(home, process.cwd(), { codeEngine: new CodeIntelligenceEngine({ exePath: '/nonexistent/bin' }) })
   const defs = buildToolDefinitions(runtime)
   const tools = new Map(defs.map((x) => [x.name, x]))
-  assert.equal(tools.size, 11, 'tool surface stays frozen: 10 veyra_* + veyra_code_status')
+  assert.equal(tools.size, 12, 'tool surface stays frozen: 11 veyra_* + veyra_code_status')
 
   // Schema documents the §12/§13 surface on both the input and the view.
   const rememberDef = tools.get('veyra_remember')

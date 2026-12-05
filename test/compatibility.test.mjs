@@ -139,7 +139,7 @@ test('all tool definitions compile under the real defineTool', { skip: defineToo
   const tools = await loadDshPackage('@deepseek-ai/dsh-tools')
   assert.ok(tools && typeof tools.defineTool === 'function', '@deepseek-ai/dsh-tools did not export defineTool')
   const defs = buildToolDefinitions({ veyraHome: '/tmp/veyra-compat-test-home', fallbackCwd: '/tmp' })
-  assert.equal(defs.length, 11) // 10 veyra_* + veyra_code_status
+  assert.equal(defs.length, 12) // 11 veyra_* + veyra_code_status
   for (const def of defs) {
     const compiled = tools.defineTool(def)
     assert.ok(compiled, `defineTool rejected ${def.name}`)

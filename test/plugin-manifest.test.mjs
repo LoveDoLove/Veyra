@@ -4,27 +4,41 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 test('Claude Plugin manifests are valid JSON and reference correct files', () => {
-  const pluginJsonPath = path.resolve(import.meta.dirname, '../.claude-plugin/plugin.json')
-  const mcpJsonPath = path.resolve(import.meta.dirname, '../.claude-plugin/.mcp.json')
-  const marketplaceJsonPath = path.resolve(import.meta.dirname, '../.claude-plugin/marketplace.json')
-  const hooksJsonPath = path.resolve(import.meta.dirname, '../hooks/hooks.json')
+  const pluginRoot = path.resolve(import.meta.dirname, '..')
+  const pluginJsonPath = path.join(pluginRoot, '.claude-plugin/plugin.json')
+  const mcpJsonPath = path.join(pluginRoot, '.mcp.json')
+  const marketplaceJsonPath = path.join(pluginRoot, '.claude-plugin/marketplace.json')
+  const hooksJsonPath = path.join(pluginRoot, 'hooks/hooks.json')
+  const packageJsonPath = path.join(pluginRoot, 'package.json')
 
   assert.ok(fs.existsSync(pluginJsonPath), '.claude-plugin/plugin.json exists')
-  assert.ok(fs.existsSync(mcpJsonPath), '.claude-plugin/.mcp.json exists')
+  assert.ok(fs.existsSync(mcpJsonPath), 'plugin-root .mcp.json exists')
   assert.ok(fs.existsSync(marketplaceJsonPath), '.claude-plugin/marketplace.json exists')
   assert.ok(fs.existsSync(hooksJsonPath), 'hooks/hooks.json exists')
 
   const pluginContent = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf8'))
   assert.strictEqual(pluginContent.name, 'veyra')
   assert.ok(pluginContent.description, 'plugin has description')
+  assert.strictEqual(pluginContent.mcpServers, './.mcp.json', 'manifest references root MCP config')
+  assert.ok(fs.existsSync(path.resolve(path.dirname(pluginJsonPath), pluginContent.mcpServers)), 'manifest MCP config target exists')
 
   const mcpContent = JSON.parse(fs.readFileSync(mcpJsonPath, 'utf8'))
   assert.ok(mcpContent.mcpServers?.veyra, 'mcpServers.veyra is defined')
   assert.strictEqual(mcpContent.mcpServers.veyra.type, 'stdio')
   assert.strictEqual(mcpContent.mcpServers.veyra.command, 'node')
+  assert.strictEqual(mcpContent.mcpServers.veyra.args[0], '${CLAUDE_PLUGIN_ROOT}/src/mcp-server.mjs')
+  assert.strictEqual(mcpContent.mcpServers.veyra.env?.VEYRA_CLAUDE_PROJECT_DIR, '${CLAUDE_PROJECT_DIR}')
 
-  const serverPath = path.resolve(import.meta.dirname, '..', mcpContent.mcpServers.veyra.args[0])
+  const entrypoint = mcpContent.mcpServers.veyra.args[0].replace('${CLAUDE_PLUGIN_ROOT}', pluginRoot)
+  const serverPath = path.resolve(entrypoint)
+  assert.ok(serverPath.startsWith(`${pluginRoot}${path.sep}`), 'MCP entrypoint resolves under plugin root')
   assert.ok(fs.existsSync(serverPath), 'MCP server entry file exists')
+
+  const packageContent = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'))
+  assert.ok(packageContent.files.includes('.mcp.json'), 'npm package includes plugin-root .mcp.json')
+  assert.ok(packageContent.files.includes('.claude-plugin/plugin.json'), 'npm package includes plugin manifest')
+  assert.ok(packageContent.files.includes('.claude-plugin/marketplace.json'), 'npm package includes marketplace manifest')
+  assert.ok(!packageContent.files.includes('.claude-plugin'), 'npm package excludes the plugin directory glob')
 
   const marketplaceContent = JSON.parse(fs.readFileSync(marketplaceJsonPath, 'utf8'))
   assert.strictEqual(marketplaceContent.name, 'veyra')
