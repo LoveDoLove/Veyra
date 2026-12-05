@@ -32,7 +32,7 @@ Install Veyra as a native Claude Plugin via the plugin marketplace:
 ```sh
 # Inside Claude Code:
 /plugin marketplace add LoveDoLove/Veyra
-/plugin install veyra@veyra-marketplace
+/plugin install veyra@veyra
 ```
 
 Alternatively, for local plugin development or global CLI registration:

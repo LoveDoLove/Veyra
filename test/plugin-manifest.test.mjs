@@ -25,7 +25,7 @@ test('Claude Plugin manifests are valid JSON and reference correct files', () =>
   assert.ok(fs.existsSync(serverPath), 'MCP server entry file exists')
 
   const marketplaceContent = JSON.parse(fs.readFileSync(marketplaceJsonPath, 'utf8'))
-  assert.strictEqual(marketplaceContent.name, 'veyra-marketplace')
+  assert.strictEqual(marketplaceContent.name, 'veyra')
   assert.ok(Array.isArray(marketplaceContent.plugins), 'marketplace plugins is array')
   assert.strictEqual(marketplaceContent.plugins[0].name, 'veyra')
 })
