@@ -2,9 +2,9 @@
 
 [English](WHITEPAPER.md) · [简体中文](WHITEPAPER.zh-CN.md)
 
-**技术白皮书 — `@lovedolove/veyra` v0.8.5**
+**技术白皮书 — `@lovedolove/veyra` v0.8.18**
 
-本版本白皮书描述当前发行版。所有实现声明均可追溯至 `src/` 源码树。Veyra 为 DeepSeek Harness (DSH) 及 Claude Code（通过模型上下文协议 MCP）环境中的编码智能体提供持久化、有证据支撑的工程记忆与混合检索。
+本版本白皮书描述 v0.8.18 版本。所有实现声明均可追溯至 `src/` 源码树。Veyra 为 Claude Code（通过原生 Claude Plugins 与 MCP）及 DeepSeek Harness (DSH) 环境中的编码智能体提供持久化、有证据支撑的工程记忆与混合检索。
 
 ---
 
@@ -15,11 +15,11 @@
 - **有据可查。** 每条记录都带有指向仓库的证据锚点。无法解析的路径绝不作为证据。
 - **构建即可信。** 权威级别采用明确的阶梯（`candidate → derived → canonical`）。只有显式的人工操作才能达到 `canonical`。与当前任务的相似度绝不赋予权威性。
 - **具备对变更的感知。** 新鲜度和信任度在读取时针对仓库进行实时评估，因此漂移的知识会被降级，而不会被静默提供。
-- **双通道接入（DSH 与 Claude Code）。** 既可作为 DSH Cordis 插件无缝运行，也可作为 Claude Code CLI 的独立模型上下文协议 (MCP) 服务器运行（通过 `veyra plugin install claude`）。
+- **双通道接入（Claude Code 与 DSH）。** 既可作为 Claude Code 原生插件无缝运行（支持 `.claude-plugin`、插件市场、SessionStart 自动拉起钩子、双态技能工具），也可作为 DSH Cordis 插件运行。
 
 ---
 
-## 2. 问题背景
+## 2. 问题背景：短暂的上下文窗口
 
 上下文窗口是工作集，而不是存储。跨会话时，智能体容易丢失：
 
@@ -28,26 +28,57 @@
 3. **约束条件** — “必须支持 Node 22”、“不得引入新依赖”、“在迁移落地前严禁触碰该模块”。
 4. **新鲜度** — 代码变更后，上述哪些事实依然成立。
 
-现有的缓解方案各有局限。对话 history 仅限单会话且缺乏证据支撑；文档会与代码脱节；一文件夹的 markdown 笔记没有生命周期、没有权威模型、也无法评估运行时的信任度。
+现有的缓解方案各有局限。对话 history 仅限单会话且缺乏证据支撑；文档会与代码脱节；静态 markdown 笔记没有生命周期、没有权威模型、也无法评估运行时的信任度。
 
 Veyra 的定位是：工程记忆是一类具有明确权威、验证和新鲜度维度的首要、按工作区隔离、有证据支撑的存储，通过混合检索与 MCP 工具调用投影到智能体上下文中，并在每次读取时与仓库进行实时复核。
 
 ---
 
-## 3. 核心架构与 Claude Code 集成
+## 3. 总体架构与核心概念
 
-### 3.1 双通道模型
-Veyra 支持两个主要的集成通道：
-1. **DSH Cordis 插件**：在 DeepSeek Harness 内部原生挂载，在 `$DSH_HOME/veyra` 下管理以工作区身份键控的房间存储。
-2. **Claude Code MCP Server (`src/mcp-server.mjs`)**：标准的 Stdio JSON-RPC 服务器，向 Claude Code 暴露检索（`veyra_search`）、记忆持久化（`veyra_remember`）、图谱遍历（`veyra_graph`）和信任校验上下文（`veyra_context`）。
+```
+┌─────────────────────────────────────────────────────────────┐
+3.1 集成通道
+├── Claude Code（原生插件、市场、MCP、技能）
+└── DeepSeek Harness (DSH Cordis 插件)
+┌─────────────────────────────────────────────────────────────┐
+3.2 存储与隔离层
+├── 外部存储 ($DSH_HOME/veyra 或 VEYRA_HOME)
+└── 工作区房间 (以 WorkspaceId 键控的 SQLite 数据库)
+┌─────────────────────────────────────────────────────────────┐
+3.3 检索与信任流水线
+├── 混合检索 (语义 + 词法 + 因果标记 + 代码锚点亲和力)
+└── 读取时信任评估 (src/trust.mjs)
+└─────────────────────────────────────────────────────────────┘
+```
 
-### 3.2 全局插件管理（`veyra plugin install claude`）
-受成熟插件架构启发，Veyra 提供了全局 CLI 插件管理器（`src/plugin-cli.mjs`），可安全地将 Veyra 的 MCP 服务器配置更新至 `~/.claude.json`，并维护原子备份快照（`.veyra-bak`）与基于内容的归属权检查。
+### 3.1 双通道集成渠道
+- **Claude Code**：打包在 `.claude-plugin/` 下，包含 `.mcp.json` 与 `marketplace.json`。`SessionStart` 生命周期钩子（`hooks/hooks.json`）自动拉起独立的网络图谱 UI 服务（`scripts/serve-ui.mjs`）。内置技能使用双态工具名称（`veyra__veyra_...` / `veyra_...`）。
+- **DeepSeek Harness (DSH)**：作为 Cordis 插件原生挂载，管理以工作区身份键控的房间存储。
+
+### 3.2 证据锚点与脱敏
+- **证据锚点**：每条持久记忆都链接到仓库文件路径、行范围或命令。
+- **隐私与密钥脱敏**：所有写入路径在存储前均通过 `src/redact.mjs` 进行脱敏处理。
 
 ---
 
-## 4. 存储与不变性（Invariants）
+## 4. 技术设计
 
-1. **零仓库污染**：Veyra 状态始终存储在外部目录（`$DSH_HOME/veyra` 或 `VEYRA_HOME`），绝不修改用户的仓库文件。
-2. **读取时计算信任**：检索到的记忆经过 `src/trust.mjs` 处理，确保不会提供陈旧或与当前仓库变更相矛盾的记忆。
-3. **工作区隔离**：按工作区标识符划分为房间（`src/rooms.mjs`），确保严格的项目隔离。
+### 4.1 混合检索评分机制 (`src/retrieve.mjs`)
+Veyra 的检索引擎计算融合得分，结合了：
+- 语义和关键词相关性。
+- 因果标记亲和力（`cause`、`fix`、`root`、`bug` 等）。
+- 代码锚点亲和力（评估变更文件的 `codeAnchorAffinity`）。
+- 时间有效性与信任约束。
+
+### 4.2 生命周期与维护
+- 自动化健康报告（`memoryHealth`）将记录分类为：verified（已验证）、reviewed（已评审）、unverified（未验证）、stale（陈旧）、invalid（无效）、contradicted（矛盾）、unresolved（未解决）、negative（消极）、protected（受保护）。
+- 引导式策划技能（`veyra-memory-curation`、`veyra-memory-bootstrap`）强制执行安全的生命周期转换（`KEEP`、`SUPERSEDE`、`INVALIDATE`、`FORGET`、`TOMBSTONE`、`REVALIDATE`）。
+
+---
+
+## 5. 未来演进路线图
+
+1. **多智能体协作记忆同步**：分布式开发者环境之间的点对点工作区记忆联邦。
+2. **高级图谱智能**：与调用图（call-graph）及 AST 差异分析深度集成，实现实时漂移检测。
+3. **生态扩展**：在更多 IDE 扩展和智能体运行器中扩大原生插件支持。
