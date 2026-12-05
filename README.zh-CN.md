@@ -18,7 +18,7 @@
 ## 核心功能
 
 - **有据可查的记忆**：每条记录都带有指向仓库的证据锚点，拒绝未经证实的推测成为事实。
-- **Claude Code 原生集成**：支持通过 `veyra plugin install claude` 一键将 Veyra 注册为 Claude Code 的 MCP Server，随时调用检索、存储与图谱工具。
+- **Claude Code 原生集成**：支持 Claude Plugins 标准（`.claude-plugin`）与 MCP Server，随时调用检索、存储与图谱工具。
 - **读取时信任评估**：新鲜度与信任状态在每次读取时对照当前仓库实时计算（`trusted`、`stale`、`contradicted`）。
 - **严格的工作区隔离**：按工作区身份隔离房间，同一仓库的不同工作区绝不泄露彼此记忆。
 - **零仓库污染**：所有状态均存储在仓库外部（`$DSH_HOME/veyra` 或 `VEYRA_HOME`），不污染用户代码库。
@@ -27,12 +27,14 @@
 
 ## 快速上手（Claude Code）
 
-全局安装 Veyra 并一键注册到 Claude Code：
+Veyra 支持原生 **Claude Plugins** 插件与全局 MCP 注册：
 
 ```sh
-npm install -g @lovedolove/veyra
-# 或: pnpm add -g @lovedolove/veyra
+# 方式一：原生 Claude 插件（本地加载）
+claude --plugin-dir /path/to/veyra
 
+# 方式二：全局 CLI 安装与 MCP 注册
+npm install -g @lovedolove/veyra
 veyra plugin install claude
 ```
 

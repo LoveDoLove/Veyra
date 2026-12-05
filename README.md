@@ -18,7 +18,7 @@ Local SQLite storage. Per-workspace isolation. No daemon. No API keys. Dual-acce
 ## Core Features
 
 - **Grounded Memory**: Every record carries evidence anchors into the repository. Unverifiable claims are never stored as truth.
-- **Claude Code Integration**: Native MCP Server support (`veyra plugin install claude`) allowing Claude Code to search, store, and traverse engineering memory and graph projections.
+- **Claude Code Integration**: Native Claude Plugins support (`.claude-plugin`) and MCP Server support allowing Claude Code to search, store, and traverse engineering memory and graph projections.
 - **Read-Time Trust Evaluation**: Freshness and trust are evaluated on every read against live repository state (`trusted`, `stale`, `contradicted`).
 - **Strict Workspace Isolation**: Partitioned into rooms keyed by workspace identity. Two workspaces on the same repository never leak memory.
 - **Zero Repo Pollution**: All state lives outside your repository (`$DSH_HOME/veyra` or `VEYRA_HOME`).
@@ -27,12 +27,14 @@ Local SQLite storage. Per-workspace isolation. No daemon. No API keys. Dual-acce
 
 ## Quick Start (Claude Code)
 
-Install Veyra globally and register it with Claude Code:
+Veyra supports native **Claude Plugins** as well as global MCP registration:
 
 ```sh
-npm install -g @lovedolove/veyra
-# or: pnpm add -g @lovedolove/veyra
+# Option 1: Native Claude Plugin (load locally)
+claude --plugin-dir /path/to/veyra
 
+# Option 2: Global CLI installation & MCP registration
+npm install -g @lovedolove/veyra
 veyra plugin install claude
 ```
 
