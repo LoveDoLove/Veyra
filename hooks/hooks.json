@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/serve-ui.mjs\" > /dev/null 2>&1 &"
+          }
+        ]
+      }
+    ]
+  }
+}
