@@ -62,6 +62,7 @@ async function main() {
 
     console.log(JSON.stringify({
       hookSpecificOutput: {
+        hookEventName: 'SessionStart',
         additionalContext: guidance,
       },
     }))

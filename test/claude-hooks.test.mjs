@@ -42,6 +42,7 @@ test('SessionStart hook returns additionalContext with Veyra guidance', async ()
   assert.equal(result.code, 0, 'hook should exit cleanly: ' + result.stderr)
 
   const output = JSON.parse(result.stdout.trim())
+  assert.equal(output.hookSpecificOutput.hookEventName, 'SessionStart')
   assert.ok(output.hookSpecificOutput)
   assert.ok(output.hookSpecificOutput.additionalContext)
   const guidance = output.hookSpecificOutput.additionalContext
@@ -91,7 +92,8 @@ test('UserPromptSubmit hook returns recalled context for task-shaped prompt', as
 
   const output = JSON.parse(result.stdout.trim())
   // Should have additionalContext with recalled memory
-  if (output.hookSpecificOutput && output.hookSpecificOutput.additionalContext) {
+  if (output.hookSpecificOutput) {
+    assert.equal(output.hookSpecificOutput.hookEventName, 'UserPromptSubmit')
     const context = output.hookSpecificOutput.additionalContext
     assert.ok(context.includes('Veyra recalled engineering memory'))
     assert.ok(context.includes('TypeScript') || context.includes('strict'))

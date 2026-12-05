@@ -2,9 +2,9 @@
 
 [English](WHITEPAPER.md) · [简体中文](WHITEPAPER.zh-CN.md)
 
-**Technical Whitepaper — `@lovedolove/veyra` v0.9.0**
+**Technical Whitepaper — `@lovedolove/veyra` v0.9.1**
 
-This edition describes v0.9.0. Every implementation claim is traceable to the source tree in `src/`. Veyra provides persistent, evidence-backed engineering memory and hybrid retrieval for coding agents across Claude Code (via native Claude Plugins & MCP) and DeepSeek Harness (DSH).
+This edition describes v0.9.1. Every implementation claim is traceable to the source tree in `src/`. Veyra provides persistent, evidence-backed engineering memory and hybrid retrieval for coding agents across Claude Code (via native Claude Plugins & MCP) and DeepSeek Harness (DSH).
 
 ---
 

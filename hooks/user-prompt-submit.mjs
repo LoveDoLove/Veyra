@@ -78,6 +78,7 @@ async function main() {
 
     console.log(JSON.stringify({
       hookSpecificOutput: {
+        hookEventName: 'UserPromptSubmit',
         additionalContext: recalledContext,
       },
     }))
