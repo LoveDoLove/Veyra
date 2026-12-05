@@ -1,0 +1,14 @@
+{
+  "name": "veyra-marketplace",
+  "description": "Veyra engineering memory and RAG intelligence brain marketplace",
+  "owner": {
+    "name": "LoveDoLove"
+  },
+  "plugins": [
+    {
+      "name": "veyra",
+      "source": ".",
+      "description": "Veyra engineering memory and RAG intelligence brain for coding agents"
+    }
+  ]
+}

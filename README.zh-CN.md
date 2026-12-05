@@ -32,7 +32,7 @@
 ```sh
 # 在 Claude Code 中执行：
 /plugin marketplace add LoveDoLove/Veyra
-/plugin install veyra
+/plugin install veyra@veyra-marketplace
 ```
 
 或者通过本地开发调试、全局 CLI 注册：

@@ -6,9 +6,11 @@ import path from 'node:path'
 test('Claude Plugin manifests are valid JSON and reference correct files', () => {
   const pluginJsonPath = path.resolve(import.meta.dirname, '../.claude-plugin/plugin.json')
   const mcpJsonPath = path.resolve(import.meta.dirname, '../.claude-plugin/.mcp.json')
+  const marketplaceJsonPath = path.resolve(import.meta.dirname, '../.claude-plugin/marketplace.json')
 
   assert.ok(fs.existsSync(pluginJsonPath), '.claude-plugin/plugin.json exists')
   assert.ok(fs.existsSync(mcpJsonPath), '.claude-plugin/.mcp.json exists')
+  assert.ok(fs.existsSync(marketplaceJsonPath), '.claude-plugin/marketplace.json exists')
 
   const pluginContent = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf8'))
   assert.strictEqual(pluginContent.name, 'veyra')
@@ -21,4 +23,9 @@ test('Claude Plugin manifests are valid JSON and reference correct files', () =>
 
   const serverPath = path.resolve(import.meta.dirname, '..', mcpContent.mcpServers.veyra.args[0])
   assert.ok(fs.existsSync(serverPath), 'MCP server entry file exists')
+
+  const marketplaceContent = JSON.parse(fs.readFileSync(marketplaceJsonPath, 'utf8'))
+  assert.strictEqual(marketplaceContent.name, 'veyra-marketplace')
+  assert.ok(Array.isArray(marketplaceContent.plugins), 'marketplace plugins is array')
+  assert.strictEqual(marketplaceContent.plugins[0].name, 'veyra')
 })
