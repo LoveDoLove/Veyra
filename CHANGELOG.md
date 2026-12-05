@@ -1,14 +1,30 @@
-## [0.8.12] - 2026-12-04
+## [0.9.0] - 2026-12-05
 
 ### Added
-
-- **Standalone Network Graph Server & CLI (`veyra graph`).** Added `scripts/serve-ui.mjs` and `scripts/open-graph.mjs` to serve Veyra's interactive Network Graph WebUI on port 19876, avoiding port collisions.
-- **Maintenance CLI Commands (`veyra init`, `veyra index`, `veyra sync`).** Added workspace initialization, code intelligence index checking, and synchronization commands to the global CLI manager.
+- **Claude Code native plugin with persistent memory & automatic recall.** Veyra now works reliably in Claude Code across sessions with deterministic `claude_<sha256(projectRoot)>` workspace identity, SessionStart hook for Veyra guidance injection, and UserPromptSubmit hook for task-shaped automatic recall.
+- **Persistent MCP server** (`src/mcp-server.mjs`). Replaced ephemeral `openEphemeralStore()` with durable storage backed by `VEYRA_HOME`. All 12 tools (including new `veyra_graph`) now route through the host runtime and tool harness with full validation and provenance.
+- **SessionStart hook** (`hooks/session-start.mjs`). Injects Veyra guidance via `hookSpecificOutput.additionalContext` at session startup. Fails closed for missing/non-string cwd.
+- **UserPromptSubmit hook** (`hooks/user-prompt-submit.mjs`). Uses `createContextProvider` for task-shaped automatic recall on non-trivial prompts. Returns empty context for trivial prompts or unresolved workspace.
+- **Network Graph per-request workspace routing** (`scripts/serve-ui.mjs`). Resolves each request's `cwd` to its own `claude_` room via `createClaudeHost`; fails closed with `WORKSPACE_CONTEXT_UNAVAILABLE` when `cwd` is missing.
+- **12 model-facing tools** including new `veyra_graph` for local graph neighborhood retrieval.
 
 ### Fixed
+- **Ephemeral MCP storage.** Legacy `src/mcp-server.mjs` used `openEphemeralStore()` (default `:memory:`) — writes disappeared on process exit. Now uses `VEYRA_HOME` persistent storage with proper room routing via `createClaudeHost`.
+- **Missing MCP config discovery.** Native plugin manifest (`.claude-plugin/plugin.json`) now references root `.mcp.json` (not nested `.claude-plugin/.mcp.json`). Package file list explicitly includes `.mcp.json` and excludes nested duplicate.
+- **Workspace identity isolation.** Deterministic `claude_<sha256>` namespace avoids cwd-dependent resolution; relative paths rejected before `resolve()`. Opaque session IDs preserved unchanged.
+- **Tool schema parity.** All 12 tools now exposed via `host.tools.definitions()` with current core schemas; legacy adapter-only tool definitions removed.
 
-- **MCP Tool Argument & Error Propagation.** Added robust argument fallback (`params?.arguments || {}`) and JSON-RPC error propagation (`sendError`) in `src/mcp-server.mjs` to eliminate silent tool execution failures in Claude Code.
-- **Dynamic Version Resolution.** Replaced hardcoded version strings in MCP server info with dynamic `packageVersion()` reading from `package.json`.
+### Changed
+- **Tool surface: 12 tools** (was 11). Added `veyra_graph` for graph neighborhood retrieval.
+- **Plugin packaging:** Root `.mcp.json` included in npm package; nested `.claude-plugin/.mcp.json` retained in source but excluded from package.
+- **Version bumped to 0.9.0** for the new feature set (Claude Code persistent memory + hooks + Graph).
+
+### Verification
+- 1249 tests pass, 0 fail, 9 skipped.
+- `npm pack --dry-run` succeeds (62 files, 282 kB).
+- End-to-end: `veyra_remember` → `veyra_recall` → `veyra_graph` all work with persistent storage across process restarts.
+- `npm test` green on Node 22 and 24.
+- `npm run pack:check` passes.
 
 ## [0.8.11] - 2026-12-04
 
