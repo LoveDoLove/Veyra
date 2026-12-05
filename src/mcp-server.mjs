@@ -20,6 +20,29 @@ import readline from 'node:readline'
 import { isAbsolute } from 'node:path'
 import { createClaudeHost } from './claude-workspace.mjs'
 
+function convertParametersToInputSchema(parameters) {
+  if (!parameters || typeof parameters !== 'object') {
+    return { type: 'object', properties: {} }
+  }
+  const properties = {}
+  const required = []
+  for (const [key, param] of Object.entries(parameters)) {
+    if (!param || typeof param !== 'object') {
+      properties[key] = param
+      continue
+    }
+    const { required: isRequired, ...rest } = param
+    if (isRequired === true) {
+      required.push(key)
+    }
+    properties[key] = rest
+  }
+  return {
+    type: 'object',
+    properties,
+    ...(required.length > 0 ? { required } : {}),
+  }
+}
 function failClosed(message) {
   const err = new Error(message)
   err.code = 'VEYRA_MCP_WORKSPACE_UNRESOLVED'
@@ -110,7 +133,13 @@ rl.on('line', async (line) => {
         handleUnresolved(id)
         return
       }
-      sendResponse(id, { tools: host.tools.definitions() })
+      const rawTools = host.tools.definitions()
+      const tools = rawTools.map((t) => ({
+        name: t.name,
+        description: t.description,
+        inputSchema: convertParametersToInputSchema(t.parameters),
+      }))
+      sendResponse(id, { tools })
     } else if (method === 'tools/call') {
       if (hostError) {
         handleUnresolved(id)

@@ -106,6 +106,12 @@ test('MCP initialize returns server info and tools/list exposes all 12 core tool
     }
     const toolNames = listResp.result.tools.map((t) => t.name)
     console.error('[DEBUG] toolNames:', toolNames)
+    for (const tool of listResp.result.tools) {
+      assert.ok(tool.inputSchema, `Tool ${tool.name} should have inputSchema`)
+      assert.equal(tool.inputSchema.type, 'object', `Tool ${tool.name} inputSchema.type should be object`)
+      assert.ok(tool.inputSchema.properties, `Tool ${tool.name} inputSchema should have properties`)
+    }
+
     for (const expected of [
       'veyra_recall',
       'veyra_remember',
