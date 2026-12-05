@@ -27,13 +27,20 @@
 
 ## 快速上手（Claude Code）
 
-Veyra 支持原生 **Claude Plugins** 插件与全局 MCP 注册：
+通过 Claude Code 插件市场安装 Veyra 原生插件：
 
 ```sh
-# 方式一：原生 Claude 插件（本地加载）
+# 在 Claude Code 中执行：
+/plugin marketplace add LoveDoLove/Veyra
+/plugin install veyra
+```
+
+或者通过本地开发调试、全局 CLI 注册：
+```sh
+# 本地插件调试
 claude --plugin-dir /path/to/veyra
 
-# 方式二：全局 CLI 安装与 MCP 注册
+# 旧版全局 MCP 注册
 npm install -g @lovedolove/veyra
 veyra plugin install claude
 ```

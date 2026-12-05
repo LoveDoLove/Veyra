@@ -27,13 +27,20 @@ Local SQLite storage. Per-workspace isolation. No daemon. No API keys. Dual-acce
 
 ## Quick Start (Claude Code)
 
-Veyra supports native **Claude Plugins** as well as global MCP registration:
+Install Veyra as a native Claude Plugin via the plugin marketplace:
 
 ```sh
-# Option 1: Native Claude Plugin (load locally)
+# Inside Claude Code:
+/plugin marketplace add LoveDoLove/Veyra
+/plugin install veyra
+```
+
+Alternatively, for local plugin development or global CLI registration:
+```sh
+# Local plugin testing
 claude --plugin-dir /path/to/veyra
 
-# Option 2: Global CLI installation & MCP registration
+# Legacy global MCP registration
 npm install -g @lovedolove/veyra
 veyra plugin install claude
 ```
