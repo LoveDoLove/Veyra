@@ -58,6 +58,14 @@ const server = http.createServer((req, res) => {
   handleVeyraHttp(runtime, req, res)
 })
 
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    process.exit(0)
+  } else {
+    console.error('[veyra] UI server error:', err)
+  }
+})
+
 server.listen(PORT, HOST, () => {
   console.log(`[veyra] Standalone WebUI server running at http://${HOST}:${PORT}${WEBUI_PATH}?cwd=${encodeURIComponent(process.cwd())}`)
 })
