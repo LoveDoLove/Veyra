@@ -96,11 +96,11 @@ data lifecycles. De-escalate as soon as the risk is contained.
 
 `Assess → Discover → Investigate → Extract → Ground → Validate → Record or Hold → Baseline → Continue`
 
-1. **Assess.** Recall what Veyra already knows about this project and read the
+1. **Assess.** Recall what Veyra already knows about this project using `veyra__veyra_recall` (or `veyra_recall`) and read the
    scenario table above. Decide the depth and say it out loud before digging.
 
 2. **Discover.** Prefer the Codebase Memory tools (`cbm_arch`, `cbm_search`)
-   and `veyra_code_status` for AST index freshness. Establish config and
+   and `veyra__veyra_code_status` (or `veyra_code_status`) for AST index freshness. Establish config and
    boundaries from README/docs, manifests, lockfiles, entry points, layout,
    tests, CI, and `AGENTS.md`/`CLAUDE.md`. **Confirm doc claims against code —
    code is the authority.**
@@ -126,7 +126,7 @@ data lifecycles. De-escalate as soon as the risk is contained.
    explicitly as historical rather than deleting it silently; unverifiable →
    hold it.
 
-7. **Record or Hold.** Recall the same topic and compare before writing.
+7. **Record or Hold.** Recall the same topic using `veyra__veyra_recall` (or `veyra_recall`) and compare before writing.
 
    | Finding | Action |
    | --- | --- |
@@ -140,7 +140,7 @@ data lifecycles. De-escalate as soon as the risk is contained.
    Writing rules: project scope unless truly project-agnostic; `knowledge` for
    documentation, decisions, and constraints, `memory` for engineering lessons;
    short stable tags; honest confidence; evidence anchors on every claim.
-   `veyra_promote` only lifts a candidate to **derived**.
+   `veyra__veyra_promote` (or `veyra_promote`) only lifts a candidate to **derived**.
 
    **Canonical is never yours to grant** — it requires an explicit user action;
    never call promote with canonical or `explicit` yourself.
@@ -180,19 +180,19 @@ Completion checklist — a future agent should be able to answer:
 - Which knowledge is verified, and which is uncertain?
 - What must be checked before touching the core?
 
-**Validation gate.** Run `veyra_health` to confirm no orphaned or broken
-records, then run one sample `veyra_recall` on the primary subsystem.
+**Validation gate.** Run `veyra__veyra_health` (or `veyra_health`) to confirm no orphaned or broken
+records, then run one sample `veyra__veyra_recall` (or `veyra_recall`) on the primary subsystem.
 
 ## Veyra integration
 
 | Need | Use |
 | --- | --- |
 | Existing context | The injected recall snapshot and `/veyra` counts. |
-| Look up a topic before writing | `veyra_recall` |
-| Read one record in full | `veyra_inspect` |
-| Write a grounded record | `veyra_remember` |
-| Lift a candidate to derived | `veyra_promote` (never canonical) |
-| Verify the result | `veyra_health` |
+| Look up a topic before writing | `veyra__veyra_recall` / `veyra_recall` |
+| Read one record in full | `veyra__veyra_inspect` / `veyra_inspect` |
+| Write a grounded record | `veyra__veyra_remember` / `veyra_remember` |
+| Lift a candidate to derived | `veyra__veyra_promote` / `veyra_promote` (never canonical) |
+| Verify the result | `veyra__veyra_health` / `veyra_health` |
 | Relationships and contradictions | Maintained automatically by Veyra's evolution; visible via inspect and recall banners — never managed by hand. |
 
 For parameter-level tool reference, load the bundled `veyra` skill — this skill
