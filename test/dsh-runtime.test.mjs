@@ -285,7 +285,7 @@ test('real defineTool output is accepted by the real ToolRuntime', { skip }, asy
   assert.ok(await until(() => typeof ctx.tools?.view === 'function'), 'ToolRuntime did not come up')
 
   const defs = buildToolDefinitions({ veyraHome: tmpHome, fallbackCwd: '/tmp' })
-  assert.equal(defs.length, 11) // 10 veyra_* + veyra_code_status; cbm_* belongs to the CBM plugin
+  assert.equal(defs.length, 12) // 11 veyra_* + veyra_code_status; cbm_* belongs to the CBM plugin
   for (const def of defs) {
     const compiled = defineTool(def)
     ctx.tools.register(compiled)

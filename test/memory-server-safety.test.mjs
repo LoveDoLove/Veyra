@@ -444,11 +444,11 @@ describe('every veyra tool refuses instead of dereferencing a missing server', (
   // server the two repository tools raised a raw TypeError instead of the
   // `VEYRA_MEMORY_UNAVAILABLE` refusal the rest of the surface produces. A
   // caller cannot tell "you have no memory" from "this plugin is broken".
-  test('all eleven veyra tools throw VEYRA_MEMORY_UNAVAILABLE, none a TypeError', async () => {
+  test('all twelve veyra tools throw VEYRA_MEMORY_UNAVAILABLE, none a TypeError', async () => {
     const { buildToolDefinitions } = await import('../src/tools.mjs')
     const runtime = { veyraHome: '/nonexistent-veyra-home', fallbackCwd: '/nonexistent-cwd' }
     const tools = buildToolDefinitions(runtime).filter((tool) => tool.name.startsWith('veyra_'))
-    assert.equal(tools.length, 11, 'the model-facing veyra surface is eleven tools')
+    assert.equal(tools.length, 12, 'the model-facing veyra surface is twelve tools')
 
     const misfired = []
     for (const tool of tools) {

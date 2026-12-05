@@ -56,7 +56,7 @@ test('host API exposes the authoritative tool definitions and schemas', () => {
       defs.map((def) => def.name),
       buildToolDefinitions(host.runtime).map((def) => def.name),
     )
-    assert.equal(defs.length, 11)
+    assert.equal(defs.length, 12)
     const remember = defs.find((def) => def.name === 'veyra_remember')
     assert.equal(remember.parameters.title.type, 'string')
     assert.equal(remember.parameters.title.required, true)

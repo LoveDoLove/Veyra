@@ -14,7 +14,7 @@ test('buildToolDefinitions includes veyra_code_status with a valid schema', (t) 
   })
   const tools = buildToolDefinitions(runtime)
 
-  assert.equal(tools.length, 11)
+  assert.equal(tools.length, 12)
   assert.deepEqual(tools.filter((d) => d.name.startsWith('cbm_')), [])
   assert.ok(tools.some((d) => d.name === 'veyra_code_status'))
 

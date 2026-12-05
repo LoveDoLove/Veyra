@@ -52,6 +52,7 @@ import { checkRecordFreshness, checkAnchorFreshness, extractAnchorsFromRecord, f
 import { createDegradedEngine, isCodeIntelligenceAvailable, resolveRepoPath } from './cbm-bridge.mjs'
 import { classifyRecordTrust, TRUST_CATEGORIES } from './trust.mjs'
 import { annotateContradictions } from './evolve.mjs'
+import { buildGraphPayload } from './webui.mjs'
 
 function loadDefineTool() {
   try {
@@ -1343,6 +1344,55 @@ export function buildToolDefinitions(runtime) {
       },
       presentCall: (args) => ({ card: 'generic', title: 'Stale Ledger', kind: 'read', rawInput: args.scope || 'project' }),
 
+    },
+    {
+      name: 'veyra_graph',
+      description:
+        'Retrieve local graph neighborhood around a memory record ID. Shows relations, connected records, '
+        + 'and trust classification. Purely a projection — not a recall tool. Inspection is not recall.',
+      parameters: {
+        id: { type: 'string', required: true, description: 'Memory record ID to center the graph on.' },
+        hops: { type: 'number', description: 'Traversal depth (default 1, max 2).' },
+        trustedOnly: { type: 'boolean', description: 'Include only recall-eligible (trusted) records.' },
+      },
+      output: {
+        schema: {
+          type: 'object',
+          additionalProperties: true,
+          properties: {
+            ok: { type: 'boolean' },
+            view: { type: 'string' },
+            hops: { type: 'number' },
+            maxHops: { type: 'number' },
+            limits: { type: 'object', additionalProperties: true },
+            projectId: { type: 'string' },
+            cwd: { type: 'string' },
+            center: { type: 'object', additionalProperties: true },
+            nodes: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            edges: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            unresolved: { type: 'array', items: { type: 'object', additionalProperties: true } },
+            error: { type: 'string' },
+            note: { type: 'string' },
+          },
+        },
+        render: (_args, value) => textBlocks(value.ok ? `Graph: ${value.nodes?.length} nodes, ${value.edges?.length} edges around ${value.center?.id}` : `Graph failed: ${value.error || 'unknown'}`),
+      },
+      execute: async (args = {}, exec) => {
+        const { projectStore, reusableStore, cwd, projectId } = storesFor(runtime, exec, SCOPES.PROJECT, MEMORY_OPERATIONS.RECALL_MANUAL)
+        const hops = Math.max(0, Math.min(Number(args.hops) || 1, 2))
+        const trustedOnly = args.trustedOnly === true
+        const payload = buildGraphPayload({
+          projectStore,
+          reusableStore,
+          id: args.id,
+          hops,
+          trustedOnly,
+          cwd,
+          projectId,
+        })
+        return payload
+      },
+      presentCall: (args) => ({ card: 'generic', title: 'Network Graph', kind: 'read', rawInput: args.id }),
     },
   ]
 }
