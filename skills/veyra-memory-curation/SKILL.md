@@ -55,7 +55,7 @@ These bind both modes. They are not negotiable.
 
 - **Intent gate.** Begin a maintenance run only for an explicit user
   maintenance request in the current conversation. A health report is never authorization.
-  Direct findings surfaced by `veyra__veyra_health` / `veyra_health`, a recall banner, or a previous
+  Direct findings surfaced by `veyra_health` (or `veyra__veyra_health`), a recall banner, or a previous
   review are never themselves authorization. Only an explicit user request in the current conversation starts a run.
 - **At most 10 records** may receive lifecycle actions (`FORGET`, `INVALIDATE`,
   `SUPERSEDE`, `TOMBSTONE`) in one run. Stop immediately upon reaching the
