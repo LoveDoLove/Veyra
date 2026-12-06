@@ -1,3 +1,13 @@
+## [0.9.4] - 2026-12-06
+
+### Fixed
+
+- **The Network Graph read a different memory store than the MCP server wrote.** The WebUI server, the plugin CLI and the seed script defaulted to `~/.veyra`, while the MCP server and the session hooks resolve `$DSH_HOME/veyra` through `resolveVeyraHome`. Every entrypoint now calls the resolver, so records written in a session appear in the graph. A store created earlier under `~/.veyra` is not read by default; set `VEYRA_HOME=~/.veyra` to keep using it (see `docs/reference/configuration.md`).
+
+### Changed
+
+- `src/store.mjs` now documents the active `rooms/` and `central/` layout instead of the dormant `projects/` and `reusable/` paths, and `src/commands.mjs` drops an unused resolver import.
+
 ## [0.9.3] - 2026-12-06
 
 ### Added

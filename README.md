@@ -28,7 +28,7 @@ Veyra bridges this gap by acting as a **persistent engineering brain**:
 
 ---
 
-## Core Features (v0.9.3)
+## Core Features (v0.9.4)
 
 1. **Native Claude Plugins & Marketplace Support**:
    - Packaged with `.claude-plugin/`, `.mcp.json`, and `marketplace.json` for seamless installation via `/plugin marketplace add`.
