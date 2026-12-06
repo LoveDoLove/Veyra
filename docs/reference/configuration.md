@@ -53,9 +53,15 @@ ambient memory.
 | `DSH_HOME` | Host root. Storage defaults to `$DSH_HOME/veyra/` |
 | `CBM_EXE` | Path to a pre-existing `codebase-memory-mcp` binary, for Code Intelligence |
 
-Every entrypoint (MCP server, CLI, WebUI/`serve-ui`, seed script) resolves the
-storage root through `resolveVeyraHome` in `src/ids.mjs`, so this precedence
-applies everywhere.
+Every entrypoint (MCP server, CLI, WebUI/`serve-ui`, seed script, session
+hooks) resolves the storage root through `resolveVeyraHome` in `src/ids.mjs`,
+so this precedence applies everywhere. `scripts/open-graph.mjs` stores nothing
+itself; it only spawns `serve-ui`.
+
+Versions before 0.9.4 shipped a WebUI that defaulted to `~/.veyra` instead of
+`$DSH_HOME/veyra`, so a store created there is invisible to the fixed
+entrypoints. Point `VEYRA_HOME` at `~/.veyra` to keep reading it, or move the
+directory to `$DSH_HOME/veyra`.
 
 ---
 

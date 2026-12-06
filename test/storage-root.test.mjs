@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import net from 'node:net'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolveVeyraHome } from '../src/ids.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -40,6 +40,24 @@ function startServeUi(env) {
     child.once('exit', (code, signal) => resolveExit({ code, signal }))
   })
   return { child, exited, stderr: () => stderr }
+}
+
+/** Run `veyra plugin <action>` in a child so its storage root is isolated. */
+async function runPluginCli(cwd, env, action = 'init') {
+  const entry = pathToFileURL(join(repoRoot, 'src', 'plugin-cli.mjs')).href
+  const script = `import(${JSON.stringify(entry)})
+    .then((m) => m.handlePluginCommand([${JSON.stringify(action)}]))
+    .catch((err) => { console.error(err); process.exit(1) })`
+  const child = spawn(process.execPath, ['-e', script], {
+    cwd,
+    stdio: ['ignore', 'ignore', 'pipe'],
+    env,
+  })
+  let stderr = ''
+  child.stderr.setEncoding('utf8')
+  child.stderr.on('data', (chunk) => { stderr += chunk })
+  const code = await new Promise((resolveExit) => child.once('exit', (exitCode) => resolveExit(exitCode)))
+  return { code, stderr }
 }
 
 async function stopServeUi(server) {
@@ -142,6 +160,20 @@ test('resolveVeyraHome applies config.home > VEYRA_HOME > DSH_HOME/veyra', () =>
   assert.equal(resolveVeyraHome({ home: '/tmp/config-home' }, env), resolve('/tmp/config-home'))
   assert.equal(resolveVeyraHome({}, env), resolve('/tmp/env-veyra'))
   assert.equal(resolveVeyraHome({}, { DSH_HOME: '/tmp/env-dsh' }), join(resolve('/tmp/env-dsh'), 'veyra'))
+})
+
+test('plugin cli init writes under $DSH_HOME/veyra, not ~/.veyra', async () => {
+  await withTmp(async (tmp) => {
+    const home = join(tmp, 'home')
+    const dsh = join(tmp, 'dsh')
+    const projectDir = join(tmp, 'workspace')
+    fs.mkdirSync(home, { recursive: true })
+    fs.mkdirSync(projectDir, { recursive: true })
+    const { code, stderr } = await runPluginCli(projectDir, isolatedEnv({ home, port: 0, dsh }))
+    assert.equal(code, 0, `plugin cli init failed: ${stderr}`)
+    assert.ok(roomDbs(join(dsh, 'veyra')).length > 0, 'expected $DSH_HOME/veyra/rooms/*/memory.db')
+    assert.equal(fs.existsSync(join(home, '.veyra')), false, '$HOME/.veyra must not be read or created')
+  })
 })
 
 test('no entrypoint hardcodes a .veyra storage default', () => {
