@@ -61,7 +61,7 @@ npm install -g @lovedolove/veyra
 veyra plugin install claude
 ```
 
-重启 Claude Code 并输入 `/mcp`，或在会话中使用 `/veyra:graph`（插件命令按插件名命名空间化）打开网络图谱（CLI 中为 `veyra-graph`），即可可视化你的工程记忆网络。
+重启 Claude Code 并输入 `/mcp`，或在会话中使用 `/veyra:graph`（插件命令按插件名命名空间化；`veyra plugin install claude` 还会安装可直接输入的 `/veyra-graph` 个人命令）打开网络图谱（CLI 中为 `veyra-graph`），即可可视化你的工程记忆网络。
 
 ---
 

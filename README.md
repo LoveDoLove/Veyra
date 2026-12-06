@@ -61,7 +61,7 @@ npm install -g @lovedolove/veyra
 veyra plugin install claude
 ```
 
-Restart Claude Code and type `/mcp`, or use `/veyra:graph` inside a session (plugin commands are namespaced by plugin name) to open the Network Graph (`veyra-graph` on the CLI) and visualize your engineering memory graph.
+Restart Claude Code and type `/mcp`, or use `/veyra:graph` inside a session (plugin commands are namespaced by plugin name; `veyra plugin install claude` also installs a bare `/veyra-graph` personal command) to open the Network Graph (`veyra-graph` on the CLI) and visualize your engineering memory graph.
 
 ---
 
