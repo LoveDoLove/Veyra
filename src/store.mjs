@@ -4,9 +4,13 @@
  * Uses Node's built-in `node:sqlite` (Node 22.5+) with FTS5. No native
  * addons, so `dsh plugin add` never needs a build approval.
  *
- * Storage layout (outside the user's repo):
- *   $DSH_HOME/veyra/projects/<projectId>/memory.db
- *   $DSH_HOME/veyra/reusable/memory.db
+ * Storage layout (outside the user's repo), resolved through
+ * `resolveVeyraHome` in `src/ids.mjs`:
+ *   $DSH_HOME/veyra/rooms/<roomId>/memory.db   (active)
+ *   $DSH_HOME/veyra/central/memory.db          (active)
+ * The older `projects/<projectId>/` and `reusable/` paths are still served by
+ * `openProjectStore`/`openReusableStore` below, but no production path uses
+ * them; `src/rooms.mjs` never reads or writes them.
  *
  * Schema adapted from PMA `src/index/db.mjs` (EKU table + FTS5 + triggers),
  * simplified for Veyra's memory model. SQLite is the source of truth here

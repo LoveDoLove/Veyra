@@ -7,7 +7,6 @@
 
 import { readFileSync } from 'node:fs'
 import { AUTHORITIES, CODE_FRESHNESS, KINDS, VALIDATIONS } from './types.mjs'
-import { resolveVeyraHome } from './ids.mjs'
 import { MEMORY_OPERATIONS } from './memory-router.mjs'
 import { recall } from './retrieve.mjs'
 import { promote, readWriteGateLedger } from './learn.mjs'
@@ -490,4 +489,3 @@ export function registerCommand(ctx, runtime, scope) {
 }
 
 void KINDS
-void resolveVeyraHome
