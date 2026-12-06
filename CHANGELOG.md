@@ -1,3 +1,33 @@
+## [0.9.3] - 2026-12-06
+
+### Added
+
+- **Bundled `/veyra:graph` plugin command.** The Claude Code plugin ships `commands/graph.md`, so `/veyra:graph [project path]` starts the Network Graph server when it is not already running and reports its URL. It is the only graph entry point; nothing is installed outside the plugin.
+
+### Fixed
+
+- **`veyra graph` and the `veyra-graph` bin exited without doing anything.** `scripts/open-graph.mjs` called `fs.realpathSync` without importing `fs`, and the entry-point check swallowed the error. Entry detection now uses `realpathSync` from `node:fs`, the URL is always printed, and a missing `argv[1]` no longer logs a warning.
+- **Network Graph became a dead end without a workspace.** The sidebar tab and the page now handle an unavailable workspace context: the page names the resolver failure and offers `Choose workspace` / `Retry`, and the tab can choose a workspace in place.
+
+## [0.9.2] - 2026-12-06
+
+### Fixed
+
+- **MCP tool schemas.** Tool parameters are mapped to standard JSON Schema `inputSchema`, which the Claude Code MCP client requires.
+
+## [0.9.1] - 2026-12-06
+
+### Fixed
+
+- **Claude Code hook validation.** The SessionStart hook response includes `hookEventName` inside `hookSpecificOutput`, as Claude Code requires.
+
+## [0.9.0] - 2026-12-05
+
+### Added
+
+- **Native Claude Plugins support.** Added `.claude-plugin/plugin.json`, the marketplace manifest, the root `.mcp.json`, the SessionStart hook, and bundled skills, so Veyra installs with `/plugin install veyra@veyra`.
+- **Stable Claude Code memory and recall.** The MCP server runs on the persistent host adapters with workspace and conversation context instead of the earlier ephemeral store.
+
 ## [0.8.12] - 2026-12-04
 
 ### Added

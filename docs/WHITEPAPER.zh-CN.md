@@ -2,9 +2,9 @@
 
 [English](WHITEPAPER.md) · [简体中文](WHITEPAPER.zh-CN.md)
 
-**技术白皮书 — `@lovedolove/veyra` v0.9.2**
+**技术白皮书 — `@lovedolove/veyra` v0.9.3**
 
-本版本白皮书描述 v0.9.2 版本。所有实现声明均可追溯至 `src/` 源码树。Veyra 为 Claude Code（通过原生 Claude Plugins 与 MCP）及 DeepSeek Harness (DSH) 环境中的编码智能体提供持久化、有证据支撑的工程记忆与混合检索。
+本版本白皮书描述 v0.9.3 版本。所有实现声明均可追溯至 `src/` 源码树。Veyra 为 Claude Code（通过原生 Claude Plugins 与 MCP）及 DeepSeek Harness (DSH) 环境中的编码智能体提供持久化、有证据支撑的工程记忆与混合检索。
 
 ---
 
