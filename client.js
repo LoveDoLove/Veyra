@@ -35,6 +35,7 @@ window.__ModuleLoader__.load({
       '.veyra-graph-unavailable{box-sizing:border-box;height:100%;padding:16px;color:var(--dsw-alias-label-secondary,#475569);font:13px/1.45 system-ui,sans-serif;}',
       '.veyra-graph-unavailable h3{margin:0 0 8px;font-size:14px;color:var(--dsw-alias-label-primary,#0f172a);}',
       '.veyra-graph-unavailable p{margin:0 0 8px;}',
+      '.veyra-graph-unavailable button{padding:6px 12px;border:1px solid var(--dsw-alias-border-secondary,#cbd5e1);border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer;}',
     ].join('\n')
 
     // Deferred inject face: authoritative workspace controller/model (IWorkspaces).
@@ -156,6 +157,9 @@ window.__ModuleLoader__.load({
     function NetworkGraphTabBody(props) {
       var cwd = useWorkspaceCwd(props && props.sessionId)
       var src = graphUrlFor(cwd)
+      // A dead-end card would leave an unbound tab with no way to recover.
+      // Opening the bare page lets its own workspace palette pick the room.
+      var picker = React.useState(false)
       return el('div', { className: 'veyra-graph-tab' },
         el('style', null, GRAPH_CSS),
         src
@@ -166,11 +170,20 @@ window.__ModuleLoader__.load({
               title: GRAPH_LABEL,
               loading: 'lazy',
             })
-          : el('div', { className: 'veyra-graph-unavailable', role: 'status' },
-              el('h3', null, 'Workspace context unavailable'),
-              el('p', null, 'Open the Veyra Network Graph from an active DSH workspace session so Veyra can resolve the workspace directory authoritatively.'),
-              el('p', null, 'Veyra never falls back to the plugin startup directory and never uses a session ID as workspace proof.')
-            )
+          : picker[0]
+            ? el('iframe', {
+                key: 'workspace-picker',
+                className: 'veyra-graph-frame',
+                src: '/veyra?mode=sidebar',
+                title: GRAPH_LABEL,
+                loading: 'lazy',
+              })
+            : el('div', { className: 'veyra-graph-unavailable', role: 'status' },
+                el('h3', null, 'Workspace context unavailable'),
+                el('p', null, 'Open the Veyra Network Graph from an active DSH workspace session so Veyra can resolve the workspace directory authoritatively.'),
+                el('p', null, 'Veyra never falls back to the plugin startup directory and never uses a session ID as workspace proof.'),
+                el('button', { type: 'button', onClick: function () { picker[1](true) } }, 'Choose a workspace')
+              )
       )
     }
 

@@ -41,11 +41,14 @@ export function clampUiHops(hops) {
 
 export const WORKSPACE_CONTEXT_UNAVAILABLE = 'WORKSPACE_CONTEXT_UNAVAILABLE'
 
-export function workspaceUnavailable(message = 'Workspace context unavailable. Open the Network Graph from an active workspace session.') {
+export function workspaceUnavailable(message = 'Workspace context unavailable. Open the Network Graph from an active workspace session.', detail = null) {
   return {
     ok: false,
     error: message,
     code: WORKSPACE_CONTEXT_UNAVAILABLE,
+    // Resolver failure id (RESOLUTION_FAILURES) so the page can explain the
+    // refusal without the client parsing the human sentence.
+    detail,
     view: 'unavailable',
     center: null,
     nodes: [],
@@ -79,6 +82,7 @@ function openStores(runtime, cwd) {
   if (!stores.ok) {
     const err = new Error(`Veyra memory unavailable: ${stores.reason}`)
     err.code = 'VEYRA_WORKSPACE_UNAVAILABLE'
+    err.reason = stores.reason
     throw err
   }
   return {
@@ -278,8 +282,8 @@ export function handleVeyraHttp(runtime, req, res) {
     let stores
     try {
       stores = openStores(runtime, cwd)
-    } catch {
-      sendJson(res, 409, workspaceUnavailable())
+    } catch (err) {
+      sendJson(res, 409, workspaceUnavailable(undefined, err?.reason))
       return
     }
     const { projectStore, reusableStore, projectId } = stores
@@ -717,15 +721,36 @@ function showMsg(title, body, fine, actions) {
   $('msg').classList.add('show');
 }
 
-function showUnavailable() {
+var UNAVAILABLE_HINT = {
+  'ambiguous-session-membership': 'More than one registered workspace claims this session.',
+  'ambiguous-workspace-path': 'Two registered workspaces claim this path.',
+  'workspace-unresolved': 'This path is not a registered DSH workspace.',
+  'workspace-registry-unreadable': 'The DSH workspace registry could not be read.',
+  'workspace-registry-not-ready': 'The DSH workspace registry is not ready yet.',
+  'workspace-registry-unavailable': 'The DSH workspace registry is unavailable.',
+  'workspace-context-missing': 'No workspace path was provided.'
+};
+
+function showUnavailable(detail) {
   stop();
   clearScene();
   setLoading(false);
+  var hasWorkspaces = state.workspaces.length > 0;
+  var fine = [
+    UNAVAILABLE_HINT[detail],
+    hasWorkspaces ? '' : 'No workspaces are registered.',
+    'Veyra never falls back to the plugin startup directory and never uses sessionId as workspace proof.'
+  ].filter(Boolean).join(' ');
+  var actions = [];
+  if (hasWorkspaces) {
+    actions.push({ label: 'Choose workspace', primary: true, run: function () { hideMsg(); openPalette(''); } });
+  }
+  actions.push({ label: 'Retry', primary: !hasWorkspaces, run: function () { hideMsg(); loadOverview(); } });
   showMsg(
     'Workspace context unavailable',
     'This page needs an authoritative workspace. ' + 'WORKSPACE_CONTEXT_UNAVAILABLE',
-    'Veyra never falls back to the plugin startup directory and never uses sessionId as workspace proof.',
-    [{ label: 'Retry', primary: true, run: function () { hideMsg(); loadOverview(); } }]
+    fine,
+    actions
   );
   $('omni').classList.remove('on');
 }
@@ -1418,7 +1443,7 @@ function loadOverview() {
   return api('/graph', {}).then(function (body) {
     setLoading(false);
     if (body.__seq !== state.seq) return;
-    if (!body.ok) { if (errText(body) === 'WORKSPACE_CONTEXT_UNAVAILABLE') showUnavailable(); else showError(errText(body)); return; }
+    if (!body.ok) { if (errText(body) === 'WORKSPACE_CONTEXT_UNAVAILABLE') showUnavailable(body.detail); else showError(errText(body)); return; }
     state.lastLoad = { kind: 'overview' };
     var u = new URL(location.href);
     u.searchParams.delete('id');
@@ -1435,7 +1460,7 @@ function loadGraph(id) {
   return api('/graph', { id: id, hops: 2 }).then(function (body) {
     setLoading(false);
     if (body.__seq !== state.seq) return;
-    if (!body.ok) { if (errText(body) === 'WORKSPACE_CONTEXT_UNAVAILABLE') showUnavailable(); else showError(errText(body)); return; }
+    if (!body.ok) { if (errText(body) === 'WORKSPACE_CONTEXT_UNAVAILABLE') showUnavailable(body.detail); else showError(errText(body)); return; }
     state.lastLoad = { kind: 'local', id: id };
     var u = new URL(location.href);
     u.searchParams.set('id', id);

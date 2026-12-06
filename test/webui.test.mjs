@@ -268,6 +268,9 @@ test('HTTP GET /veyra serves page; /graph /record /search stay read-only and iso
   assert.match(page.body, /WORKSPACE_CONTEXT_UNAVAILABLE/)
   assert.match(page.body, /never falls back to the plugin startup directory/)
   assert.match(page.body, /never uses sessionId as workspace proof/)
+  // The unavailable card must offer recovery, not only Retry.
+  assert.match(page.body, /Choose workspace/)
+  assert.match(page.body, /No workspaces are registered/)
 
   const graph = await (async () => {
     const { req, res, done } = mockReqRes(`/veyra/graph?id=${root.id}&cwd=${encodeURIComponent(cwd)}`)
@@ -611,6 +614,7 @@ test('Task 36.1: forged/unrelated/nonexistent/unauthorized cwd cannot leak other
   const ua = await get(`/veyra/graph?cwd=${encodeURIComponent(unauthorized)}&sessionId=attacker`)
   assert.equal(ua.status, 409)
   assert.equal(ua.body.code, WORKSPACE_CONTEXT_UNAVAILABLE)
+  assert.equal(ua.body.detail, 'workspace-unresolved', '409 names the resolver reason so the page can hint')
   assertNoCrossLeak(ua.body)
   const ua2 = await get(`/veyra/record?id=${recA.id}&cwd=${encodeURIComponent(unauthorized)}`)
   assert.equal(ua2.status, 409)
@@ -621,6 +625,7 @@ test('Task 36.1: forged/unrelated/nonexistent/unauthorized cwd cannot leak other
     const missing = await get(path)
     assert.equal(missing.status, 409)
     assert.equal(missing.body.code, WORKSPACE_CONTEXT_UNAVAILABLE)
+    assert.equal(missing.body.detail, null, 'no cwd has no resolver failure to name')
     assertNoCrossLeak(missing.body)
   }
 

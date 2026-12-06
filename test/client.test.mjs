@@ -228,6 +228,21 @@ test('Task 36: prop-less tab render fails closed even when a workspace row would
   assert.ok(findNode(tree, (n) => n.props && n.props.className === 'veyra-graph-unavailable'), 'explicit unavailable state rendered')
 })
 
+test('Task 36: unavailable tab offers an in-page workspace picker instead of a dead end', () => {
+  const { state } = setup({ workspaceItems: [] })
+  const tree = renderTabBody(state, { sessionId: 's42' })
+  assert.equal(findNode(tree, (n) => n.type === 'iframe'), null, 'still fails closed before a workspace is chosen')
+  const button = findNode(tree, (n) => n.type === 'button' && n.children.includes('Choose a workspace'))
+  assert.ok(button, 'unavailable tab renders a workspace picker action')
+
+  // The action opens the bare page, whose own palette picks the workspace.
+  button.props.onClick()
+  state.stateIdx = 0
+  const iframe = findNode(renderTabBody(state, { sessionId: 's42' }), (n) => n.type === 'iframe')
+  assert.ok(iframe, 'picker renders the in-page graph')
+  assert.equal(iframe.props.src, '/veyra?mode=sidebar', 'picker iframe carries no cwd')
+})
+
 test('Task 36: resolver selects workspace A/B by authoritative mapping (switch evidence seam)', () => {
   const { mod } = setup()
   const items = [
