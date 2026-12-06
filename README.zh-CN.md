@@ -28,7 +28,7 @@ Veyra 作为**持久化工程大脑**，完美弥补了这一空白：
 
 ---
 
-## 核心功能 (v0.9.4)
+## 核心功能 (v0.9.5)
 
 1. **Claude Code 原生插件与市场支持**：
    - 内置 `.claude-plugin/`、`.mcp.json` 与 `marketplace.json`，支持通过 `/plugin marketplace add` 一键安装。

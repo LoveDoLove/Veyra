@@ -1,3 +1,10 @@
+## [0.9.5] - 2026-12-06
+
+### Changed
+
+- **Shared memory rules now live in one place.** Search-text construction, evidence-path normalization and merging, and the workspace cwd fallback each had two or three copies; they now live in `src/text.mjs`, `src/diff.mjs` and `src/ids.mjs`. Behavior is unchanged and the full suite passes.
+- **Repository hygiene.** Removed seven unreferenced helpers, two unused scripts and five retired root research drafts. `docs/` now lists all twelve tools, including `veyra_graph`, and `AGENTS.md` is reduced to rules and routing.
+
 ## [0.9.4] - 2026-12-06
 
 ### Fixed
