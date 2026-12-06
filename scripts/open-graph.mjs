@@ -71,8 +71,12 @@ if (process.argv[1]) {
     direct = isDirectInvocation(process.argv[1])
   } catch (err) {
     // Entry detection must never break `veyra graph`, which imports this
-    // module. Surface the failure instead of swallowing it.
-    console.error('[veyra] Entry detection failed:', err.message)
+    // module. Surface the failure instead of swallowing it — except when
+    // argv[1] does not exist at all (`node -e`, spawned helpers): that
+    // simply means we are not the entry script.
+    if (err?.code !== 'ENOENT') {
+      console.error('[veyra] Entry detection failed:', err.message)
+    }
   }
   if (direct) {
     openGraph().catch((err) => {

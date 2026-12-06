@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 
 test('Claude Plugin manifests are valid JSON and reference correct files', () => {
   const pluginRoot = path.resolve(import.meta.dirname, '..')
@@ -68,4 +70,14 @@ test('the graph plugin command targets the bundled helper and accepts a path', (
   assert.strictEqual(`/${pluginName}:${path.basename(commandPath, '.md')}`, '/veyra:graph')
   assert.ok(body.includes('${CLAUDE_PLUGIN_ROOT}/scripts/open-graph.mjs'))
   assert.ok(body.includes('$ARGUMENTS'))
+})
+
+test('importing the graph helper with a missing argv[1] stays silent', () => {
+  // `veyra plugin install claude` imports this module under `node -e`, whose
+  // argv[1] is arbitrary. A path that does not exist means "not the entry
+  // script", not a failure worth a warning on every import.
+  const helperUrl = pathToFileURL(path.resolve(import.meta.dirname, '..', 'scripts/open-graph.mjs')).href
+  const result = spawnSync(process.execPath, ['-e', `import(${JSON.stringify(helperUrl)})`, path.resolve(import.meta.dirname, 'does-not-exist-argv1')], { encoding: 'utf8' })
+  assert.strictEqual(result.status, 0, `import exited cleanly, stderr: ${result.stderr}`)
+  assert.strictEqual(result.stderr.trim(), '', 'no entry-detection noise on import')
 })
