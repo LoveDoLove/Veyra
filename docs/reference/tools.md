@@ -1,6 +1,6 @@
 # Tools and Skills
 
-Veyra exposes eleven model-facing tools and three bundled skills. Code
+Veyra exposes twelve model-facing tools and three bundled skills. Code
 Intelligence tools come from a separate plugin.
 
 Every tool is optional. Veyra's memory loop runs without any of them: tools are
@@ -21,6 +21,12 @@ the manual surface on top of it.
 | `veyra_recurrence` | `threshold`, `autoCandidate` | Read-only detection of recurring failures: the same root cause, symptom, rejected approach, or remedy across records. With `autoCandidate: true`, a cluster sharing one verified remedy becomes a gated candidate. |
 | `veyra_health` | `failureThreshold` | The nine quality categories and six maintenance findings, plus write-gate accounting. Read-only. |
 | `veyra_stale_ledger` | `scope`, `offset`, `limit`, `includeDiagnostics` | Read-only enumeration of every record with `validation: stale`, with evidence, freshness, and path-resolution diagnostics. Paginated. |
+
+## Graph
+
+| Tool | Parameters | What it does |
+| --- | --- | --- |
+| `veyra_graph` | `id`, `hops`, `trustedOnly` | Local graph neighborhood around one record: relations, connected records, and trust classification. Purely a projection — inspection is not recall. |
 
 ## Change intelligence
 

@@ -1109,11 +1109,6 @@ export function createContextProvider(runtime) {
   }
 }
 
-function changedFilesFromSignal(runtime, cwd) {
-  const signal = runtime?.changeSignals instanceof Map ? runtime.changeSignals.get(cwd) : null
-  return signal?.changedFiles?.length ? signal.changedFiles : null
-}
-
 // ── §16 memory provenance chain ──────────────────────────────────────────────
 
 /**

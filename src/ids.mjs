@@ -115,11 +115,11 @@ export function reusableDbPath(veyraHome) {
 }
 
 /**
- * Resolve the workspace cwd from a DSH payload / agent / session.
- * Prefers the session header (authoritative), then common fallbacks.
+ * Cwd fields in precedence order: session header first, then fallbacks.
+ * Shared with the workspace resolver so both read the same list.
  */
-export function resolveWorkspace(source) {
-  const candidates = [
+export function cwdCandidates(source) {
+  return [
     source?.session?.header?.cwd,
     source?.agent?.session?.header?.cwd,
     source?.header?.cwd,
@@ -127,7 +127,14 @@ export function resolveWorkspace(source) {
     source?.agent?.cwd,
     source?.session?.cwd,
   ]
-  for (const c of candidates) {
+}
+
+/**
+ * Resolve the workspace cwd from a DSH payload / agent / session.
+ * Prefers the session header (authoritative), then common fallbacks.
+ */
+export function resolveWorkspace(source) {
+  for (const c of cwdCandidates(source)) {
     if (typeof c === 'string' && c.trim()) return resolve(c.trim())
   }
   return process.cwd()

@@ -154,13 +154,3 @@ export function createMemoryRouter() {
   return { decide, canWriteWorkspace, canReadCentral }
 }
 
-/**
- * Every binding a caller can obtain has already been resolved from the
- * registry, so Central Memories is always structurally available to it. The
- * question this answers is no longer "which storage model" (there is one) but
- * "did I get a real binding" — a refusal carries no room and therefore no
- * route to Central either.
- */
-export function centralAvailable(binding) {
-  return Boolean(binding && binding.roomId)
-}

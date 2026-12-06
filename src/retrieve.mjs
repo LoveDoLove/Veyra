@@ -22,6 +22,7 @@ import { injectionWarning } from './redact.mjs'
 import { annotateContradictions } from './evolve.mjs'
 import { expandEligibleNeighbors } from './graph.mjs'
 import { jaccard, tokenOverlap, hasNegation, tokenize } from './text.mjs'
+import { normalizeEvidencePath } from './diff.mjs'
 import { isNarrativeOnly } from './learn.mjs'
 
 export function evidenceStrength(evidence) {
@@ -512,10 +513,7 @@ export function goalAffinity(goal, record) {
  */
 export function codeAnchorAffinity(record, changedFiles) {
   if (!Array.isArray(changedFiles) || changedFiles.length === 0) return 0
-  const clean = (p) => {
-    if (typeof p !== 'string') return ''
-    return p.replace(/^(?:\.\/|\.\\)/, '').replace(/(?::\d+(?:-\d+)?|#L?\d+(?:-L?\d+)?|:L\d+(?:-L?\d+)?)$/, '').replace(/\\/g, '/').trim()
-  }
+  const clean = normalizeEvidencePath
   const changedList = changedFiles.map(clean).filter(Boolean)
   if (changedList.length === 0) return 0
   const changedSet = new Set(changedList)

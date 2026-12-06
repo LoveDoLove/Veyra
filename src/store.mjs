@@ -42,26 +42,16 @@ import {
 import { contentHash, newRecordId, projectDbPath, reusableDbPath } from './ids.mjs'
 import { centralDbPath, roomDbPath } from './rooms.mjs'
 import { scrub } from './redact.mjs'
-import { tokenize } from './text.mjs'
+import { memorySearchText } from './text.mjs'
+import { mergeEvidence } from './diff.mjs'
 import { cbm } from './cbm-bridge.mjs'
 
 /**
- * Merge evidence arrays, deduplicating by the path:note:uri:anchor key.
- * Cap at 32 entries. Used in put() duplicate branch.
+ * Register the deterministic SQL function behind the FTS triggers.
+ * Must run AFTER SCHEMA_DDL so the triggers exist and can call it.
  */
-function mergeEvidence(existing, incoming) {
-  const seen = new Set()
-  const out = []
-  for (const item of [...(existing || []), ...(incoming || [])]) {
-    if (!item) continue
-    const key = typeof item === 'string'
-      ? item
-      : `${item.path || ''}:${item.note || ''}:${item.uri || ''}:${item.anchor || ''}`
-    if (!key || seen.has(key)) continue
-    seen.add(key)
-    out.push(item)
-  }
-  return out.slice(0, 32)
+function registerSearchText(db) {
+  db.function('veyra_search_text', { deterministic: true }, memorySearchText)
 }
 
 
@@ -451,52 +441,7 @@ function openDatabase(filePath) {
     throw new Error(`Veyra refuses to open corrupted store: ${filePath} (${integrity?.quick_check ?? 'quick_check failed'})`)
   }
   db.exec(SCHEMA_DDL)
-  // Register the deterministic SQL function for building supplementary search text.
-  // Must run AFTER SCHEMA_DDL so the triggers exist and can call it.
-  db.function('veyra_search_text', { deterministic: true }, (title, body, tags, evidence) => {
-    const t = String(title ?? '').trim()
-    const b = String(body ?? '').trim()
-    const tg = typeof tags === 'string' ? tags : '[]'
-    const ev = typeof evidence === 'string' ? evidence : '[]'
-    let parts = [t, b]
-    try {
-      const tagArr = JSON.parse(tg)
-      if (Array.isArray(tagArr)) parts = parts.concat(tagArr.map(t => String(t ?? '').trim()))
-    } catch { /* ignore malformed JSON */ }
-    try {
-      const evArr = JSON.parse(ev)
-      if (Array.isArray(evArr)) {
-        for (const e of evArr) {
-          if (!e) continue
-          if (typeof e === 'string') parts.push(e.trim())
-          else {
-            const note = typeof e.note === 'string' ? e.note.trim() : ''
-            const path = typeof e.path === 'string' ? e.path.trim() : ''
-            const uri = typeof e.uri === 'string' ? e.uri.trim() : ''
-            const anchor = typeof e.anchor === 'string' ? e.anchor.trim() : ''
-            if (note) parts.push(note)
-            if (path) parts.push(path)
-            if (uri) parts.push(uri)
-            if (anchor) parts.push(anchor)
-          }
-        }
-      }
-    } catch { /* ignore malformed JSON */ }
-    const allText = parts.join(' ')
-    const tokens = new Set()
-    const LATIN_TOKEN = /[a-z0-9_]{2,}/g
-    const HAN_RUN = /[\u4e00-\u9fff]+/g
-    const STOPWORDS = new Set(['a','an','the','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','shall','can','to','of','in','for','on','with','at','by','from','as','into','about','that','this','it','its','or','and','but','if','not','no','so','up','out','than','then','too','very','just','also','more','some','any','all','each','i','me','my','we','you','your','he','she','they','them','his','her','our','their','what','which','who','how','when','where','why'])
-    const lower = allText.toLowerCase()
-    const words = lower.match(LATIN_TOKEN) || []
-    for (const word of words) if (!STOPWORDS.has(word)) tokens.add(word)
-    const hans = lower.match(HAN_RUN) || []
-    for (const run of hans) {
-      if (run.length === 1) tokens.add(run)
-      else for (let i = 0; i < run.length - 1; i++) tokens.add(run.slice(i, i + 2))
-    }
-    return Array.from(tokens).join(' ')
-  })
+  registerSearchText(db)
   const version = db.prepare('SELECT value FROM meta WHERE key = ?').get('schema_version')
   if (!version) {
     db.prepare('INSERT INTO meta(key, value) VALUES (?, ?)').run('schema_version', String(SCHEMA_VERSION))
@@ -864,51 +809,7 @@ export function openEphemeralStore(filePath = ':memory:', identity = { scope: SC
     db.exec('PRAGMA foreign_keys = ON;')
     db.exec('PRAGMA busy_timeout = 5000;')
     db.exec(SCHEMA_DDL)
-    // Register the deterministic SQL function for building supplementary search text.
-    db.function('veyra_search_text', { deterministic: true }, (title, body, tags, evidence) => {
-      const t = String(title ?? '').trim()
-      const b = String(body ?? '').trim()
-      const tg = typeof tags === 'string' ? tags : '[]'
-      const ev = typeof evidence === 'string' ? evidence : '[]'
-      let parts = [t, b]
-      try {
-        const tagArr = JSON.parse(tg)
-        if (Array.isArray(tagArr)) parts = parts.concat(tagArr.map(t => String(t ?? '').trim()))
-      } catch { /* ignore malformed JSON */ }
-      try {
-        const evArr = JSON.parse(ev)
-        if (Array.isArray(evArr)) {
-          for (const e of evArr) {
-            if (!e) continue
-            if (typeof e === 'string') parts.push(e.trim())
-            else {
-              const note = typeof e.note === 'string' ? e.note.trim() : ''
-              const path = typeof e.path === 'string' ? e.path.trim() : ''
-              const uri = typeof e.uri === 'string' ? e.uri.trim() : ''
-              const anchor = typeof e.anchor === 'string' ? e.anchor.trim() : ''
-              if (note) parts.push(note)
-              if (path) parts.push(path)
-              if (uri) parts.push(uri)
-              if (anchor) parts.push(anchor)
-            }
-          }
-        }
-      } catch { /* ignore malformed JSON */ }
-      const allText = parts.join(' ')
-      const tokens = new Set()
-      const LATIN_TOKEN = /[a-z0-9_]{2,}/g
-      const HAN_RUN = /[\u4e00-\u9fff]+/g
-      const STOPWORDS = new Set(['a','an','the','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','could','should','may','might','shall','can','to','of','in','for','on','with','at','by','from','as','into','about','that','this','it','its','or','and','but','if','not','no','so','up','out','than','then','too','very','just','also','more','some','any','all','each','i','me','my','we','you','your','he','she','they','them','his','her','our','their','what','which','who','how','when','where','why'])
-      const lower = allText.toLowerCase()
-      const words = lower.match(LATIN_TOKEN) || []
-      for (const word of words) if (!STOPWORDS.has(word)) tokens.add(word)
-      const hans = lower.match(HAN_RUN) || []
-      for (const run of hans) {
-        if (run.length === 1) tokens.add(run)
-        else for (let i = 0; i < run.length - 1; i++) tokens.add(run.slice(i, i + 2))
-      }
-      return Array.from(tokens).join(' ')
-    })
+    registerSearchText(db)
     db.prepare('INSERT INTO meta(key, value) VALUES (?, ?)').run('schema_version', String(SCHEMA_VERSION))
     const store = Object.create(MemoryStore.prototype)
     store.filePath = ':memory:'

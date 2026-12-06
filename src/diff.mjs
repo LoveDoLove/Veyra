@@ -163,16 +163,38 @@ export function replacementEvidence(record) {
   return hasReplacementLanguage(claimText(record))
 }
 
+/** Normalize an evidence path for comparison: strip `./`, line suffixes, `\`. */
+export function normalizeEvidencePath(p) {
+  if (typeof p !== 'string') return ''
+  return p.replace(/^(?:\.\/|\.\\)/, '').replace(/(?::\d+(?:-\d+)?|#L?\d+(?:-L?\d+)?|:L\d+(?:-L\d+)?)$/, '').replace(/\\/g, '/').trim()
+}
+
+/**
+ * Merge evidence arrays, deduplicating by the path:note:uri:anchor key.
+ * Cap at 32 entries. The key is storage identity, never similarity.
+ */
+export function mergeEvidence(existing, incoming) {
+  const seen = new Set()
+  const out = []
+  for (const item of [...(existing || []), ...(incoming || [])]) {
+    if (!item) continue
+    const key = typeof item === 'string'
+      ? item
+      : `${item.path || ''}:${item.note || ''}:${item.uri || ''}:${item.anchor || ''}`
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    out.push(item)
+  }
+  return out.slice(0, 32)
+}
+
 /**
  * Subject compatibility, derived ONLY from stored provenance. Supporting
  * evidence for a lifecycle decision — it never contributes to claim
  * similarity and can never by itself produce an UPDATE.
  */
 export function sharesSubject(a, b) {
-  const clean = (p) => {
-    if (typeof p !== 'string') return ''
-    return p.replace(/^(?:\.\/|\.\\)/, '').replace(/(?::\d+(?:-\d+)?|#L?\d+(?:-L?\d+)?|:L\d+(?:-L?\d+)?)$/, '').replace(/\\/g, '/').trim()
-  }
+  const clean = normalizeEvidencePath
   const paths = (record) => {
     const out = new Set()
     for (const item of record?.evidence || []) {

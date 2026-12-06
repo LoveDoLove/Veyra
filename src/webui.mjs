@@ -1484,12 +1484,6 @@ function hoverNode(n, x, y) {
   if (n) showTip(n, x, y); else hideTip();
 }
 
-function hoverEnd() {
-  hover = null;
-  cv.style.cursor = 'grab';
-  hideTip();
-}
-
 function fitView() {
   cam.dist = 900;
   cam.yaw = 0.52;

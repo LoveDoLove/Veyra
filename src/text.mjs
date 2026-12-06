@@ -42,6 +42,34 @@ export function tokenize(text) {
   return tokens
 }
 
+/**
+ * Search text for the `veyra_search_text` SQL function behind the FTS
+ * triggers. Accepts raw JSON column values, so every store registers the
+ * same implementation.
+ */
+export function memorySearchText(title, body, tags, evidence) {
+  const parts = [String(title ?? '').trim(), String(body ?? '').trim()]
+  const push = (value) => {
+    const text = String(value ?? '').trim()
+    if (text) parts.push(text)
+  }
+  try {
+    const tagArr = JSON.parse(typeof tags === 'string' ? tags : '[]')
+    if (Array.isArray(tagArr)) for (const tag of tagArr) push(tag)
+  } catch { /* ignore malformed JSON */ }
+  try {
+    const evArr = JSON.parse(typeof evidence === 'string' ? evidence : '[]')
+    if (Array.isArray(evArr)) {
+      for (const item of evArr) {
+        if (!item) continue
+        if (typeof item === 'string') push(item)
+        else for (const field of ['note', 'path', 'uri', 'anchor']) push(item[field])
+      }
+    }
+  } catch { /* ignore malformed JSON */ }
+  return Array.from(tokenize(parts.join(' '))).join(' ')
+}
+
 /** Jaccard |A∩B| / |A∪B|. 0 when either side tokenizes to empty. */
 export function jaccard(a, b) {
   const ta = tokenize(a)

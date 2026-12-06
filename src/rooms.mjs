@@ -17,7 +17,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdirSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 
 export const ROOMS_DIR = 'rooms'
@@ -60,10 +60,6 @@ export function roomIdForWorkspaceId(workspaceId) {
   return `${ROOM_ID_PREFIX}${digest}`
 }
 
-export function roomsRoot(home) {
-  return join(home, ROOMS_DIR)
-}
-
 export function roomDir(home, roomId) {
   return join(home, ROOMS_DIR, assertSafeRoomId(roomId))
 }
@@ -78,16 +74,6 @@ export function roomBindingPath(home, roomId) {
 
 export function centralDbPath(home) {
   return join(home, CENTRAL_DIR, 'memory.db')
-}
-
-export function readRoomBinding(home, roomId) {
-  try {
-    const raw = readFileSync(roomBindingPath(home, roomId), 'utf8')
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed : null
-  } catch {
-    return null
-  }
 }
 
 export function writeRoomBinding(home, binding) {
@@ -123,12 +109,4 @@ export function pathContains(parent, child) {
   if (!p || !c) return false
   if (p === c) return true
   return c.startsWith(p.endsWith(sep) ? p : `${p}${sep}`)
-}
-
-export function pathExists(filePath) {
-  try {
-    return existsSync(filePath)
-  } catch {
-    return false
-  }
 }

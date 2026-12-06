@@ -29,6 +29,7 @@
  * would leak one workspace's memory into another.
  */
 
+import { cwdCandidates } from './ids.mjs'
 import {
   canonicalPath,
   isSafeRoomId,
@@ -79,15 +80,7 @@ export function sessionIdOf(source) {
 }
 
 export function cwdOf(source) {
-  const candidates = [
-    source?.session?.header?.cwd,
-    source?.agent?.session?.header?.cwd,
-    source?.header?.cwd,
-    source?.cwd,
-    source?.agent?.cwd,
-    source?.session?.cwd,
-  ]
-  for (const candidate of candidates) {
+  for (const candidate of cwdCandidates(source)) {
     if (typeof candidate === 'string' && candidate.trim()) return candidate.trim()
   }
   return null

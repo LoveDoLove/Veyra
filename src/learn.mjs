@@ -27,6 +27,7 @@ import { contentHash } from './ids.mjs'
 import { looksLikeClaim } from './understand.mjs'
 import { evolveAgainst, relationCandidates } from './evolve.mjs'
 import { addRejected, addUnresolved } from './negative.mjs'
+import { mergeEvidence } from './diff.mjs'
 
 
 export function looksDurable(text) {
@@ -130,23 +131,6 @@ function validateEvidence(arr) {
   }
 }
 
-function mergeEvidence(existing, incoming) {
-  const seen = new Set()
-  const out = []
-  for (const item of [...(existing || []), ...(incoming || [])]) {
-    if (!item) continue
-    const key = typeof item === 'string'
-      ? item
-      : `${item.path || ''}:${item.note || ''}:${item.uri || ''}:${item.anchor || ''}`
-    if (!key || seen.has(key)) continue
-    seen.add(key)
-    out.push(item)
-  }
-
-  // Phase 2: Validate evidence before return
-  validateEvidence(out)
-  return out.slice(0, 32)
-}
 
 /**
  * Strengthen an existing derived memory with repeated evidence.
@@ -161,6 +145,7 @@ export function strengthenMemory(neighbor, candidate, { workspace = null } = {})
   if (neighbor.authority === AUTHORITIES.CANONICAL) return neighbor
 
   const mergedEvidence = mergeEvidence(neighbor.evidence, candidate.evidence)
+  validateEvidence(mergedEvidence)
   const obsCount = (Number(neighbor.source?.observations) || 1) + 1
 
   // Test evidence is the CLOSED vocabulary emitted by `understand.mjs`:

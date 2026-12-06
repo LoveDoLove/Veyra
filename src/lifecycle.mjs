@@ -59,14 +59,6 @@ function withLifecycle(record, action, fields = {}) {
   return source
 }
 
-function entryText(fields) {
-  const parts = []
-  if (fields.why) parts.push(fields.why)
-  if (fields.contradictedBy) parts.push(`contradicted by ${fields.contradictedBy}`)
-  if (fields.replacedBy) parts.push(`replaced by ${fields.replacedBy}`)
-  return parts.join(' · ')
-}
-
 /**
  * Write a lifecycle-touched record back.
  *
