@@ -17,6 +17,7 @@
   "files": [
     "src",
     "skills",
+    "commands",
     "scripts/open-graph.mjs",
     "scripts/serve-ui.mjs",
     "hooks",

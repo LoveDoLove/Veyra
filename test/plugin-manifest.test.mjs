@@ -15,6 +15,7 @@ test('Claude Plugin manifests are valid JSON and reference correct files', () =>
   assert.ok(fs.existsSync(mcpJsonPath), 'plugin-root .mcp.json exists')
   assert.ok(fs.existsSync(marketplaceJsonPath), '.claude-plugin/marketplace.json exists')
   assert.ok(fs.existsSync(hooksJsonPath), 'hooks/hooks.json exists')
+  assert.ok(fs.existsSync(path.join(pluginRoot, 'commands/graph.md')), 'commands/graph.md exists')
 
   const pluginContent = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf8'))
   assert.strictEqual(pluginContent.name, 'veyra')
@@ -38,6 +39,7 @@ test('Claude Plugin manifests are valid JSON and reference correct files', () =>
   assert.ok(packageContent.files.includes('.mcp.json'), 'npm package includes plugin-root .mcp.json')
   assert.ok(packageContent.files.includes('.claude-plugin/plugin.json'), 'npm package includes plugin manifest')
   assert.ok(packageContent.files.includes('.claude-plugin/marketplace.json'), 'npm package includes marketplace manifest')
+  assert.ok(packageContent.files.includes('commands'), 'npm package includes plugin commands')
   assert.ok(!packageContent.files.includes('.claude-plugin'), 'npm package excludes the plugin directory glob')
 
   const marketplaceContent = JSON.parse(fs.readFileSync(marketplaceJsonPath, 'utf8'))
@@ -47,4 +49,23 @@ test('Claude Plugin manifests are valid JSON and reference correct files', () =>
 
   const hooksContent = JSON.parse(fs.readFileSync(hooksJsonPath, 'utf8'))
   assert.ok(hooksContent.hooks?.SessionStart, 'hooks.hooks.SessionStart is defined')
+})
+
+test('the graph plugin command targets the bundled helper and accepts a path', () => {
+  const pluginRoot = path.resolve(import.meta.dirname, '..')
+  const commandPath = path.join(pluginRoot, 'commands/graph.md')
+  const raw = fs.readFileSync(commandPath, 'utf8')
+  const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
+  assert.ok(match, 'command has YAML frontmatter')
+  const [, frontmatter, body] = match
+  assert.match(frontmatter, /^description: .+$/m)
+  assert.match(frontmatter, /^argument-hint: /m)
+  assert.ok(frontmatter.includes('allowed-tools:'))
+  assert.ok(frontmatter.includes('Bash(node:*)'))
+  // The command name is the plugin name plus the file stem; that pair is what
+  // makes /veyra:graph exist.
+  const pluginName = JSON.parse(fs.readFileSync(path.join(pluginRoot, '.claude-plugin/plugin.json'), 'utf8')).name
+  assert.strictEqual(`/${pluginName}:${path.basename(commandPath, '.md')}`, '/veyra:graph')
+  assert.ok(body.includes('${CLAUDE_PLUGIN_ROOT}/scripts/open-graph.mjs'))
+  assert.ok(body.includes('$ARGUMENTS'))
 })

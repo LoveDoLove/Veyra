@@ -1,7 +1,7 @@
 # Command Reference
 
-Every command is read-only unless it names a lifecycle action. `/veyra` with no
-argument prints the same help text shown here.
+Every command is read-only unless it names a lifecycle action or opens a local
+web surface. `/veyra` with no argument prints the same help text shown here.
 
 ---
 
@@ -60,6 +60,17 @@ These need the Codebase Memory plugin for full function and degrade without it.
 | `/veyra code index` | Trigger a repository reindex |
 | `/veyra code trace <symbol>` | Trace the call graph for a symbol |
 | `/veyra code impact` | Memories affected by recently changed code |
+
+## Claude Code plugin command
+
+The Claude Code plugin ships one slash command. Plugin commands are namespaced
+by the plugin name, so `commands/graph.md` is typed as `/veyra:graph`. A bare
+`/graph` would collide with other plugins, and `/veyra-graph` is not a valid
+plugin command name; the `veyra-graph` bin remains the CLI equivalent.
+
+| Command | What it does |
+| --- | --- |
+| `/veyra:graph [project path]` | Start the standalone Network Graph server if needed and report its URL. The optional path selects the workspace; default is the current directory |
 
 ## Web surfaces
 

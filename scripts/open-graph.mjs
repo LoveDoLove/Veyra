@@ -5,12 +5,13 @@
 
 import http from 'node:http'
 import { spawn } from 'node:child_process'
+import { realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { dirname } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const PORT = 19876
+const PORT = process.env.VEYRA_PORT || 19876
 const URL = `http://127.0.0.1:${PORT}/veyra?cwd=${encodeURIComponent(process.cwd())}`
 
 function checkServer() {
@@ -47,26 +48,36 @@ export async function openGraph() {
   if (platform === 'darwin') opener = 'open'
   else if (platform === 'win32') opener = 'start'
 
+  // The URL above is the report a headless caller needs; a failed opener must
+  // not crash the CLI or repeat it.
+  const failOpener = () => console.log('[veyra] Could not launch a browser. Open the URL above.')
   try {
-    spawn(opener, [URL], { detached: true, stdio: 'ignore' }).unref()
+    const child = spawn(opener, [URL], { detached: true, stdio: 'ignore' })
+    child.on('error', failOpener)
+    child.unref()
   } catch {
-    console.log(`[veyra] Please open this URL in your browser:\n  ${URL}`)
+    failOpener()
   }
+}
+
+export function isDirectInvocation(argv1) {
+  if (!argv1) return false
+  return fileURLToPath(import.meta.url) === realpathSync(argv1)
 }
 
 if (process.argv[1]) {
+  let direct = false
   try {
-    if (fileURLToPath(import.meta.url) === resolvePathOrReal(process.argv[1])) {
-      openGraph().catch((err) => {
-        console.error('[veyra] Error opening graph:', err.message)
-        process.exit(1)
-      })
-    }
-  } catch {
-    // fallback execution
+    direct = isDirectInvocation(process.argv[1])
+  } catch (err) {
+    // Entry detection must never break `veyra graph`, which imports this
+    // module. Surface the failure instead of swallowing it.
+    console.error('[veyra] Entry detection failed:', err.message)
   }
-}
-
-function resolvePathOrReal(p) {
-  try { return fs.realpathSync(p) } catch { return p }
+  if (direct) {
+    openGraph().catch((err) => {
+      console.error('[veyra] Error opening graph:', err.message)
+      process.exit(1)
+    })
+  }
 }

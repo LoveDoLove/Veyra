@@ -2,8 +2,19 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import fs from 'node:fs'
 import { join } from 'node:path'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 import { handlePluginCommand } from '../src/plugin-cli.mjs'
+import { isDirectInvocation } from '../scripts/open-graph.mjs'
+
+test('open-graph entry detection identifies the script and surfaces errors', () => {
+  const scriptPath = fileURLToPath(new URL('../scripts/open-graph.mjs', import.meta.url))
+  assert.equal(isDirectInvocation(scriptPath), true)
+  assert.equal(isDirectInvocation(fileURLToPath(import.meta.url)), false)
+  // A missing path must throw rather than silently return false: the import
+  // side must be able to observe that entry detection failed.
+  assert.throws(() => isDirectInvocation(join(tmpdir(), 'veyra-missing-open-graph-entry.mjs')))
+})
 
 test('Veyra plugin CLI registers and removes Claude MCP configuration safely', async () => {
   const claudeJsonPath = join(homedir(), '.claude.json')
