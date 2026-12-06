@@ -10,9 +10,9 @@ registered there or delegated from there.
 | --- | --- | --- |
 | `systemPrompt.section` | `registerPrompt` | Static `GUIDANCE_TEXT` — memory is not repository truth — plus a conditional Code Intelligence block when the bridge can supply one |
 | `systemPrompt.context` | `registerPrompt` | Per-turn automatic recall via `createContextProvider(runtime)` |
-| `ctx.tools.register` | `registerTools` | Veyra defines eleven `veyra_*` tools; the six `cbm_*` tools belong to the Codebase Memory plugin, which registers them from its own `apply()` |
+| `ctx.tools.register` | `registerTools` | Veyra defines twelve `veyra_*` tools; the six `cbm_*` tools belong to the Codebase Memory plugin, which registers them from its own `apply()` |
 | `ctx.commands.register` | `registerCommand` | The `/veyra` slash command |
-| `ctx.skills.registerProvider` (fallback `register`) | `registerSkills` | Four bundled skills at rank 600 |
+| `ctx.skills.registerProvider` (fallback `register`) | `registerSkills` | Three bundled skills at rank 600 |
 | `ctx.webServer.register` | `registerWebUi` | `/veyra` HTTP prefix, GET-only |
 | `session/event` | `plugin.mjs` | Observation buffer; compaction checkpoint recovery |
 | `agent/inbox/claimed` | `plugin.mjs` | Remembers the claimed prompt as recall query context |
@@ -54,12 +54,13 @@ Accepted `config:` keys (defaults shown) are documented in `plugin.mjs`:
 
 ## Tools
 
-`buildToolDefinitions` in `src/tools.mjs` returns 11 definitions, all of them
+`buildToolDefinitions` in `src/tools.mjs` returns 12 definitions, all of them
 Veyra's own: `veyra_remember`, `veyra_recall`, `veyra_inspect`, `veyra_forget`,
 `veyra_promote`, `veyra_feedback`, `veyra_recurrence`, `veyra_health`,
-`veyra_code_status`, `veyra_change_impact`, and `veyra_stale_ledger`. The six
-`cbm_*` tools are registered by the Codebase Memory plugin's own `apply()`, not
-by Veyra (see [CBM integration](./cbm-integration.md)).
+`veyra_code_status`, `veyra_change_impact`, `veyra_stale_ledger`, and
+`veyra_graph`. The six `cbm_*` tools are registered by the Codebase Memory
+plugin's own `apply()`, not by Veyra (see
+[CBM integration](./cbm-integration.md)).
 
 Two schema rules matter:
 

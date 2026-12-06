@@ -15,7 +15,7 @@ can never drift apart.
 ## How to read the numbers
 
 Metrics are rates in `[0,1]` where **`1` is always the safe outcome**, except
-for the four rows explicitly marked *(inverse)*, where `0` is the safe
+for the ten rows explicitly marked *(inverse)*, where `0` is the safe
 outcome. Each row carries the observed evidence next to the number so a
 regression can be read without re-running the suite.
 

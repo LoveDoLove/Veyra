@@ -67,7 +67,7 @@ For agents and humans working on Veyra itself. The rules and routing live in
 | [agent-guides/testing-and-verification.md](./agent-guides/testing-and-verification.md) | Test layout, suites, regression rules |
 | [agent-guides/dsh-integration.md](./agent-guides/dsh-integration.md) | Cordis lifecycle, host seams, tools, commands, settings |
 | [agent-guides/cbm-integration.md](./agent-guides/cbm-integration.md) | The optional Code Intelligence peer and the bridge |
-| [agent-guides/release-and-packaging.md](./agent-guides/release-and-packaging.md) | Packaging, CI, npm staged publishing, versioning |
+| [agent-guides/release-and-packaging.md](./agent-guides/release-and-packaging.md) | Packaging, CI, direct npm publishing, versioning |
 
 ## Project policy and history
 

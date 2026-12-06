@@ -53,7 +53,7 @@ Namespace members used under `src/`: `sanitizeCodeContent`, `RepositoryWatcher`,
 
 The six `cbm_*` tools — `cbm_projects`, `cbm_search`, `cbm_snippet`, `cbm_trace`,
 `cbm_arch`, and `cbm_search_code` — are registered by the Codebase Memory
-plugin's own `apply()`, not by Veyra. Veyra defines only its eleven `veyra_*`
+plugin's own `apply()`, not by Veyra. Veyra defines only its twelve `veyra_*`
 tools. Their schemas and execute paths still live in the bridge package, so
 Veyra never owns them; and because Veyra ships no skill naming them, an agent
 running without that plugin sees no `cbm_*` tool at all.
