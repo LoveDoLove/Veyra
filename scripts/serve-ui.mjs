@@ -6,16 +6,14 @@
 import http from 'node:http'
 import { handleVeyraHttp, WEBUI_PATH } from '../src/webui.mjs'
 import { createClaudeHost } from '../src/claude-workspace.mjs'
+import { resolveVeyraHome } from '../src/ids.mjs'
 import { resolve } from 'node:path'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 
 const PORT = process.env.VEYRA_PORT || 19876
 const HOST = process.env.VEYRA_HOST || '127.0.0.1'
-const VEYRA_HOME = process.env.VEYRA_HOME || process.env.DSH_HOME || join(homedir(), '.veyra')
 
-// Create a shared runtime config for the HTTP handler
-const baseConfig = { home: VEYRA_HOME }
+// Same root precedence as the MCP server and CLI: VEYRA_HOME > $DSH_HOME/veyra > ~/.dsh/veyra
+const baseConfig = { home: resolveVeyraHome({}, process.env) }
 const baseLogger = {
   info: (msg) => process.stderr.write(`[veyra-graph] ${msg}\n`),
   warn: (msg) => process.stderr.write(`[veyra-graph] WARN: ${msg}\n`),

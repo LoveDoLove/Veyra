@@ -11,8 +11,9 @@ import { openRoomStore } from './store.mjs'
 import { remember } from './learn.mjs'
 import { memoryHealth } from './health.mjs'
 import { isCodeIntelligenceAvailable } from './cbm-bridge.mjs'
+import { resolveVeyraHome } from './ids.mjs'
 
-const veyraHome = process.env.VEYRA_HOME || process.env.DSH_HOME || join(homedir(), '.veyra')
+const veyraHome = resolveVeyraHome({}, process.env)
 
 export async function handlePluginCommand(args) {
   let action, target

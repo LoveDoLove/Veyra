@@ -4,11 +4,10 @@
 
 import { openRoomStore } from '../src/store.mjs'
 import { remember } from '../src/learn.mjs'
+import { resolveVeyraHome } from '../src/ids.mjs'
 import { resolve } from 'node:path'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 
-const veyraHome = process.env.VEYRA_HOME || join(homedir(), '.veyra')
+const veyraHome = resolveVeyraHome({}, process.env)
 const cwd = resolve(process.cwd())
 const roomId = 'w_' + Buffer.from(cwd).toString('hex').slice(0, 16)
 const store = openRoomStore(veyraHome, roomId)

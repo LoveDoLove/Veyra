@@ -53,6 +53,10 @@ ambient memory.
 | `DSH_HOME` | Host root. Storage defaults to `$DSH_HOME/veyra/` |
 | `CBM_EXE` | Path to a pre-existing `codebase-memory-mcp` binary, for Code Intelligence |
 
+Every entrypoint (MCP server, CLI, WebUI/`serve-ui`, seed script) resolves the
+storage root through `resolveVeyraHome` in `src/ids.mjs`, so this precedence
+applies everywhere.
+
 ---
 
 ## Storage layout
