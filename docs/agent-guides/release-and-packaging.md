@@ -55,31 +55,22 @@ A change that fails any of these is not mergeable.
 
 Triggers on a `v*.*.*` tag push or manual dispatch with a version input. Steps:
 
-1. Checkout with full history; Node 24; upgrade npm to a version supporting
-   `npm stage publish`.
+1. Checkout with full history; Node 24; upgrade npm.
 2. `npm install`, `npm test`, runtime-deps check.
 3. Validate the version: strict `X.Y.Z` (no prerelease or build metadata), must
    equal `package.json`, and must not already exist on the registry (HTTP 404
    proceeds; 200 blocks; anything else fails closed).
-4. `npm stage publish --provenance --access public`.
+4. `npm publish --provenance --access public`.
 5. Create a GitHub Release tagged `vX.Y.Z` with generated notes.
+
+A publish is immediate. The version becomes available to the registry as soon
+as the step succeeds, though CDN propagation can take a few minutes; a 404
+right after the run means the publish is still warming, not that it failed.
+A published version is immutable — release forward, never rewrite, and never
+re-push a tag to "retry" a release.
 
 Do not push tags, dispatch the workflow, or run a publish from a working copy
 unless the user explicitly asks for a release.
-
-Step 4 **stages**; it does not publish. The package is invisible to the registry
-until a maintainer with publish rights approves it — `GET /@lovedolove/veyra/<version>`
-returns HTTP 404 and `dist-tags.latest` still names the previous version, while
-the GitHub Release from step 5 already exists. That window is normal and is not
-evidence of a failed release.
-
-The approval is a manual, authenticated 2FA action (`npm stage list` →
-`npm stage view <stage-id>` → `npm stage approve <stage-id>`), evidenced registry-side
-by `_npmUser.approver`. Never script it with a 2FA-bypass token, never re-push a tag
-to "retry" a staged or live version, and use `npm stage reject <stage-id>` before
-re-staging a version that was staged with the wrong contents. Full mechanics,
-verification commands, and failure handling:
-[`docs/research/m00193-npm-staged-publishing-documentation.md`](../research/m00193-npm-staged-publishing-documentation.md).
 
 ## Versioning
 
@@ -117,25 +108,19 @@ README / guides updated for any behavior change
 No secrets, no temp files, no unrelated diff
 ```
 
-After the workflow reports the staged version:
+After the workflow reports success:
 
 ```text
-Actions run is success and the stage step printed "(staged with id <uuid>)"
-Registry still 404s and dist-tags.latest still names the previous version
-  — expected; this is the approval window, not a failure
-npm login, then npm stage list -> npm stage view <stage-id>
-npm stage approve <stage-id>            <- this is the publish (2FA prompt)
+Actions run is success and the publish step printed "+ @lovedolove/veyra@<version>"
 npm view @lovedolove/veyra@<version> version == <version>
 npm view @lovedolove/veyra dist-tags.latest == <version>
-dist.shasum == the git-archive shasum recorded above
 npm audit signatures in a consumer install -> invalid: [], missing: []
 attestation commit == git rev-list -n1 v<version>
 gh release view v<version> -> isDraft false, tagName matches
 ```
 
 Failure rules: an already-published version is immutable — release forward,
-never rewrite. A wrong staged package is rejected (`npm stage reject <stage-id>`)
-before any re-staging. A tag is never re-pushed to "retry" a release.
+never rewrite. A tag is never re-pushed to "retry" a release.
 
 ## Documentation parity
 
